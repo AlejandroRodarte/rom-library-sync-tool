@@ -147,13 +147,7 @@ const buildEnvironment = (): Environment => {
       buildConsoleNamesFromRawValue(rawConsoleNames);
     if (consoleNamesValidationError) throw consoleNamesValidationError;
 
-    /**
-     * device.data["<device-name>"].consoles.names.modes.list
-     **/
-    const rawListConsoleNames = deviceData.consoles.names.modes.list;
-    const [listConsoleNames, listConsoleNamesValidationError] =
-      buildConsoleNamesFromRawValue(rawListConsoleNames, consoleNames);
-    if (listConsoleNamesValidationError) throw listConsoleNamesValidationError;
+    const listConsoleNames = consoleNames;
 
     /**
      * device.data["<device-name>"].consoles.names.modes.diff
@@ -225,17 +219,7 @@ const buildEnvironment = (): Environment => {
     if (buildConsolesMediaNamesValidationError)
       throw buildConsolesMediaNamesValidationError;
 
-    /**
-     * device.data["<device-name>"].consoles.media.modes.list
-     **/
-    const rawListConsolesMediaNames = deviceData.consoles.media.modes.list;
-    const [listConsolesMediaNames, buildListConsolesMediaNamesValidationError] =
-      buildConsolesMediaNamesFromRawValue(
-        rawListConsolesMediaNames,
-        consolesMediaNames,
-      );
-    if (buildListConsolesMediaNamesValidationError)
-      throw buildListConsolesMediaNamesValidationError;
+    const listConsolesMediaNames = consolesMediaNames;
 
     for (const [
       listConsoleName,

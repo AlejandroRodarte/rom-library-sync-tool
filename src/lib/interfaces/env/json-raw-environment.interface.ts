@@ -41,7 +41,6 @@ export interface JsonRawEnvironment {
           names: {
             list: string[];
             modes: {
-              list: string | string[];
               diff: string | string[];
               sync: string | string[];
             };
@@ -49,7 +48,6 @@ export interface JsonRawEnvironment {
           media: {
             list: RawConsolesMediaNames;
             modes: {
-              list: RawConsolesMediaNames;
               diff: RawConsolesMediaNames;
               sync: RawConsolesMediaNames;
             };

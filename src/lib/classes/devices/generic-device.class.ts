@@ -195,18 +195,6 @@ class GenericDevice implements Device, Debug {
       return syncedFileExistsError;
     }
 
-    if (syncedFileExists) {
-      const willListAllRegisteredConsoles =
-        this._consoles.size === this._registeredConsoleNames.length;
-
-      if (!willListAllRegisteredConsoles) {
-        this._contentTargetSkipFlags.skipAllContentTargets();
-        return new AppValidationError(
-          `"Synced" empty file exists on device ${this._name} folder. After syncing, this program will force you to run "list" mode against ALL consoles in order to avoid game metadata loss. On your environment.json file, please set device data field "consoles.names.list" to "all" and run this program again. Will "ban" this device (skip all content targets).`,
-        );
-      }
-    }
-
     await this.write.lists();
     if (!syncedFileExists) return undefined;
 
