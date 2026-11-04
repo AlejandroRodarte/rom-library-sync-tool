@@ -1,0 +1,21 @@
+- [x] Finish with changes to `buildEnvironment` helper, where console/media/content-target name lists should be a subset of the previous one.
+- [x] Add to the parsed `Environment` object the device's official console name list.
+- [x] Add logic in the device's `list` method so that it forces the `list` console name list to be the same as the official console name list if the `synced` empty file exists.
+- [x] Add logic in the device's `diff` method so it won't work if the `synced` file exists.
+- [x] Add logic in the device's `list` method so it deletes the `synced` file if all operations were successful (no console skip flags were set).
+- [x] Add logic in the devices's `sync` method so itcreates the `synced` file if all operations were successful (no console skip flags were set).
+- [x] Delete all code related to modes that end with `sync-list`. And add more useful ones, like `list-diff-sync`.
+
+---
+
+- [x] Make `syncRoms`, `syncMedia`, and `syncEsDeGamelist` receive an error, even if the fallback is to report failed sync operations to `.failed.txt` files.
+    - The reason for this is to disallow the creation of the empty "synced" marker file if there were *any* failed operations after syncing.
+    - For instance, if `syncRoms` receives that a specific console had "failed" operations (reported on its `.failed.txt` file), that console should be "skipped" by calling `skipRoms`
+    - This will be caught by the `canProcessAllContentTargets` method, which will allow the device to avoid the creation of the `synced` file
+- [x] Revamp the `Device` interface. A `Device` will be anything that has three methods: `list`, `diff`, and `sync`
+    - This means we will end up deleting the `list`, `diff`, and `sync` helper functions
+    - Each one of these methods should be able to return an error in case it fails for some reason
+    - The error type needs to be defined by the implementor of `Device` via an "associated type"
+        - Look up how the equivalent of Rust's associated types can be implemented on TypeScript
+    - We need "stage" methods to be able to return errors so we can stop further stages on combined modes (e.g. `list-diff`, `diff-sync`, `list-diff-sync`)
+    - For example: if `device.list()` fails, the `main` code should stop running `device.diff()` and `device.sync()` if originally requested
