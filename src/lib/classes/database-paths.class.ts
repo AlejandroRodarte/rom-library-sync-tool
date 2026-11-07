@@ -9,6 +9,7 @@ import type { ConsolePaths } from "../types/consoles/console-paths.types.js";
 import ALL_MEDIA_NAMES from "../constants/media/all-media-names.constant.js";
 import type { ConsoleContent } from "../types/consoles/console-content.type.js";
 import type { MediaPaths } from "../types/media/media-paths.type.js";
+import { NINTENDO_WII_U } from "../constants/consoles/console-names.constants.js";
 
 class DatabasePaths {
   private _paths: IDatabasePaths;
@@ -40,10 +41,27 @@ class DatabasePaths {
         roms: {
           base: environment.database.paths.roms,
           consoles: Object.fromEntries(
-            ALL_CONSOLE_NAMES.map((c) => [
-              c,
-              path.join(environment.database.paths.roms, c),
-            ]),
+            ALL_CONSOLE_NAMES.map((c) => {
+              let consoleRomsDirpath: string;
+
+              switch (c) {
+                case NINTENDO_WII_U:
+                  consoleRomsDirpath = path.join(
+                    environment.database.paths.roms,
+                    c,
+                    "roms",
+                  );
+                  break;
+                default:
+                  consoleRomsDirpath = path.join(
+                    environment.database.paths.roms,
+                    c,
+                  );
+                  break;
+              }
+
+              return [c, consoleRomsDirpath];
+            }),
           ) as ConsolePaths,
         },
         media: {

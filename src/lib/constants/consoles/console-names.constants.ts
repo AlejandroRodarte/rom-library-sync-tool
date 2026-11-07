@@ -19,3 +19,4 @@ export const ATARI_LYNX = "atarilynx";
 export const BANDAI_WONDERSWAN = "wonderswan";
 export const BANDAI_WONDERSWAN_COLOR = "wonderswancolor";
 export const NINTENDO_GAME_AND_WATCH = "gameandwatch";
+export const NINTENDO_WII_U = "wiiu";

@@ -7,6 +7,7 @@ import type { MediaPaths } from "../../../../../../types/media/media-paths.type.
 import type { ConsolePaths } from "../../../../../../types/consoles/console-paths.types.js";
 import type { ConsoleContent } from "../../../../../../types/consoles/console-content.type.js";
 import type { DeviceEnvDataToGenericDevicePathsFn } from "../../../../../../types/paths/device-env-data-to-generic-device-paths-fn.type.js";
+import { NINTENDO_WII_U } from "../../../../../../constants/consoles/console-names.constants.js";
 
 const buildGenericDevicePathsUsingDefaultStrategy: DeviceEnvDataToGenericDevicePathsFn =
   (name, envData): GenericDevicePaths => {
@@ -112,10 +113,24 @@ const buildGenericDevicePathsUsingDefaultStrategy: DeviceEnvDataToGenericDeviceP
           roms: {
             base: contentTargetPaths.roms,
             consoles: Object.fromEntries(
-              consoleNames.map((c) => [
-                c,
-                path.join(contentTargetPaths.roms, c),
-              ]),
+              consoleNames.map((c) => {
+                let consoleRomsDirpath: string;
+
+                switch (c) {
+                  case NINTENDO_WII_U:
+                    consoleRomsDirpath = path.join(
+                      contentTargetPaths.roms,
+                      c,
+                      "roms",
+                    );
+                    break;
+                  default:
+                    consoleRomsDirpath = path.join(contentTargetPaths.roms, c);
+                    break;
+                }
+
+                return [c, consoleRomsDirpath];
+              }),
             ) as Partial<ConsolePaths>,
           },
           media: {
