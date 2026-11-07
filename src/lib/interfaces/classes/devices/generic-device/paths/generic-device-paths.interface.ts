@@ -1,3 +1,7 @@
+import type {
+  MEDIA,
+  ROMS,
+} from "../../../../../constants/content-targets/content-target-names.constants.js";
 import type { ContentTargetName } from "../../../../../types/content-targets/content-target-name.type.js";
 import type { GenericDeviceContentTargetsDirPaths } from "./generic-device-content-targets-dir-paths.interface.js";
 import type { GenericDeviceContentTargetsFilePaths } from "./generic-device-content-targets-file-paths.interface.js";
@@ -56,10 +60,9 @@ export interface GenericDevicePaths {
       };
     };
     "content-targets": {
-      [T in Exclude<
-        ContentTargetName,
-        "roms" | "media"
-      >]: GenericDeviceContentTargetsFilePaths[T];
+      [
+        T in Exclude<ContentTargetName, typeof ROMS | typeof MEDIA>
+      ]: GenericDeviceContentTargetsFilePaths[T];
     };
   };
 }
