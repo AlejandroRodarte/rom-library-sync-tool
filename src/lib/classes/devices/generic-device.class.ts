@@ -1,4 +1,9 @@
 import {
+  ES_DE_GAMELISTS,
+  MEDIA,
+  ROMS,
+} from "../../constants/content-targets/content-target-names.constants.js";
+import {
   FS,
   SFTP,
 } from "../../constants/file-io/file-io-strategies.constants.js";
@@ -64,9 +69,7 @@ const fsExtras = {
 };
 
 type ListMethodError =
-  | SyncedFileExistsMethodError
-  | AppValidationError
-  | DeleteFileError;
+  SyncedFileExistsMethodError | AppValidationError | DeleteFileError;
 
 type DiffMethodError = SyncedFileExistsMethodError | FileIOExistsError;
 
@@ -89,7 +92,6 @@ class GenericDevice implements Device, Debug {
   private _name: string;
   private _opts: GenericDeviceOpts;
   private _paths: GenericDevicePaths;
-  private _registeredConsoleNames: ConsoleName[];
   private _consoles: Consoles;
   private _contentTargetSkipFlags: DeviceContentTargetsSkipFlags;
   private _titleNameBuildStrategy: RomTitleNameBuildStrategy;
@@ -148,8 +150,6 @@ class GenericDevice implements Device, Debug {
 
     this._fileIOExtras = new FileIOExtras(fileIO);
 
-    this._registeredConsoleNames = [...envData.generic.consoles.list];
-
     this._consoles = new Map<ConsoleName, Console>();
     for (const [, consoleEnvData] of Object.entries(
       envData.generic.consoles.data,
@@ -167,11 +167,11 @@ class GenericDevice implements Device, Debug {
 
     this._contentTargetSkipFlags = new DeviceContentTargetsSkipFlags();
 
-    if (!uniqueContentTargetNames.includes("roms"))
+    if (!uniqueContentTargetNames.includes(ROMS))
       this._contentTargetSkipFlags.skipRoms();
-    if (!uniqueContentTargetNames.includes("media"))
+    if (!uniqueContentTargetNames.includes(MEDIA))
       this._contentTargetSkipFlags.skipMedia();
-    if (!uniqueContentTargetNames.includes("es-de-gamelists"))
+    if (!uniqueContentTargetNames.includes(ES_DE_GAMELISTS))
       this._contentTargetSkipFlags.skipEsDeGamelists();
 
     logger.debug(this.debug());
