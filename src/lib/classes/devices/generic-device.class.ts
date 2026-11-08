@@ -44,6 +44,7 @@ import type {
   FileIO,
   DisconnectMethodError as FileIODisconnectMethodError,
 } from "../../interfaces/file-io.interface.js";
+import environment from "../../objects/environment.object.js";
 import logger from "../../objects/logger.object.js";
 import type { ConsoleName } from "../../types/consoles/console-name.type.js";
 import type { Consoles } from "../../types/consoles/consoles.type.js";
@@ -257,6 +258,8 @@ class GenericDevice implements Device, Debug {
       return new AppValidationError(
         `Some consoles from device ${this._name} failed to sync their all of their content. Will NOT create "synced" file until ALL consoles have ALL their content synced.`,
       );
+
+    if (environment.options.simulate.sync) return undefined;
 
     logger.info(
       `All consoles had their content data synced successfully. Creating empty "synced" file to prohibit a new sync until a successful "list mode" against ALL registered consoles is done.`,
