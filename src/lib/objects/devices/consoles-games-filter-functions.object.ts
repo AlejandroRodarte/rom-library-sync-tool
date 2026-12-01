@@ -22,10 +22,6 @@ const consolesGamesFilterFunctions: {
           mutateTitlesByName(
             konsole.games.allTitles,
             new Map([
-              ["Mario Party 4", (title) => title.ban()],
-              ["Mario Party 5", (title) => title.ban()],
-              ["Mario Party 6", (title) => title.ban()],
-              ["Mario Party 7", (title) => title.ban()],
               [
                 "Luigi's Mansion",
                 (title) => {
@@ -45,7 +41,6 @@ const consolesGamesFilterFunctions: {
           mutateTitlesByName(
             konsole.games.allTitles,
             new Map([
-              ["Mario Kart Wii", (title) => title.ban()],
               ["Mario Strikers Charged Football", (title) => title.ban()],
               ["Metal Slug Anthology", (title) => title.ban()],
             ]),
