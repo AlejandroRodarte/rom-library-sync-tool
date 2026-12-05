@@ -9,8 +9,7 @@ const buildWriteEsDeGamelistsDiffOperations = (
   const ops: WriteEsDeGamelistsDiffOperation[] = [];
 
   for (const [, konsole] of consoles) {
-    if (!konsole.metadata.contentTargetSkipFlags.canProcessEsDeGamelist())
-      continue;
+    if (!konsole.contentTargetSkipFlags.canProcessEsDeGamelist()) continue;
 
     const projectConsoleEsDeGamelistListFilePath =
       paths.files.project.lists["es-de-gamelists"].consoles[konsole.name];

@@ -17,9 +17,7 @@ import writeLines, {
 } from "../../../../extras/fs/write-lines.helper.js";
 
 export type WriteRomsDiffError =
-  | ReadUTF8LinesError
-  | OpenFileForWritingError
-  | WriteLinesError;
+  ReadUTF8LinesError | OpenFileForWritingError | WriteLinesError;
 
 const fsExtras = {
   readUTF8Lines,
@@ -30,7 +28,7 @@ const fsExtras = {
 const writeRomsDiff = async (
   op: WriteRomsDiffOperation,
 ): Promise<WriteRomsDiffError | undefined> => {
-  const [oldFilenames, listFileReadError] = await fsExtras.readUTF8Lines(
+  const [oldRomFilenames, listFileReadError] = await fsExtras.readUTF8Lines(
     op.paths.project.list.file,
   );
 
@@ -42,13 +40,22 @@ const writeRomsDiff = async (
   );
   if (diffFileOpenError) return diffFileOpenError;
 
-  const newFilenames = op.console.roms.selected.entries
-    .map(([, rom]) => rom.file.name)
-    .toArray();
+  const newRomFilenames = op.console.games.selected
+    .values()
+    .reduce<string[]>((pv, cv) => {
+      pv.push(
+        ...cv.roms
+          .values()
+          .filter((rom) => rom.existsInFilesystem)
+          .map((rom) => rom.filename)
+          .toArray(),
+      );
+      return pv;
+    }, []);
 
   const sets = buildLineSetsToAddAndDeleteFromOldAndNewLists(
-    oldFilenames,
-    newFilenames,
+    oldRomFilenames,
+    newRomFilenames,
   );
 
   logger.debug(
@@ -59,16 +66,16 @@ const writeRomsDiff = async (
   let lines: string[] = [];
 
   for (const romFilenameToAdd of sets.add) {
-    const romToAdd = op.console.roms.selected.get(romFilenameToAdd);
+    const romToAdd = op.console.roms.all.get(romFilenameToAdd);
     if (!romToAdd) continue;
-    const line = `${ADD_ROM}${DIFF_LINE_SEPARATOR}${romToAdd.fs.type}${DIFF_LINE_SEPARATOR}${romToAdd.file.name}`;
+    const line = `${ADD_ROM}${DIFF_LINE_SEPARATOR}${romToAdd.fstype}${DIFF_LINE_SEPARATOR}${romToAdd.filename}`;
     lines.push(line);
   }
 
   for (const romFilenameToDelete of sets.delete) {
     const romToDelete = op.console.roms.all.get(romFilenameToDelete);
     if (!romToDelete) continue;
-    const line = `${DELETE_ROM}${DIFF_LINE_SEPARATOR}${romToDelete.fs.type}${DIFF_LINE_SEPARATOR}${romToDelete.file.name}`;
+    const line = `${DELETE_ROM}${DIFF_LINE_SEPARATOR}${romToDelete.fstype}${DIFF_LINE_SEPARATOR}${romToDelete.filename}`;
     lines.push(line);
   }
 

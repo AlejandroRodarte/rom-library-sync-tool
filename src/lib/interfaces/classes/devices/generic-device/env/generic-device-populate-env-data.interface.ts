@@ -1,9 +1,13 @@
-import type { RomTitleNameBuildStrategy } from "../../../../../types/roms/rom-title-name-build-strategy.type.js";
+import type { TitleNameBuildStrategy } from "../../../../../types/titles/title-name-build-strategy.type.js";
 
 export interface GenericDevicePopulateEnvData {
-  games: {
-    titleName: {
-      strategy: RomTitleNameBuildStrategy;
+  titles: {
+    name: {
+      build: {
+        strategy: {
+          name: TitleNameBuildStrategy;
+        };
+      };
     };
   };
 }

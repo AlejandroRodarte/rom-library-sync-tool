@@ -1,5 +1,5 @@
-import type Gamelist from "../../../../../classes/entities/gamelist.class.js";
 import type { ConsoleName } from "../../../../../types/consoles/console-name.type.js";
+import type { EsDeGamelistItem } from "../../../../../types/es-de-gamelists/es-de-gamelist-item.type.js";
 
 export interface WriteEsDeGamelistsDiffOperation {
   paths: {
@@ -14,6 +14,9 @@ export interface WriteEsDeGamelistsDiffOperation {
   };
   console: {
     name: ConsoleName;
-    gamelist: Gamelist;
+    gamelist: {
+      game: ReadonlyMap<string, EsDeGamelistItem>;
+      folder: ReadonlyMap<string, EsDeGamelistItem>;
+    };
   };
 }

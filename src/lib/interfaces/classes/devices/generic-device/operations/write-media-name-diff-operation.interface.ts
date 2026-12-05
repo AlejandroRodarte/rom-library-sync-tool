@@ -1,6 +1,5 @@
-import type Roms from "../../../../../classes/entities/roms.class.js";
+import type Game from "../../../../../classes/entities/game.class.js";
 import type { ConsoleName } from "../../../../../types/consoles/console-name.type.js";
-import type { BasenameMediaEntries } from "../../../../../types/media/basename-media-entries.type.js";
 import type { MediaName } from "../../../../../types/media/media-name.type.js";
 
 export interface WriteMediaNameDiffOperation {
@@ -16,13 +15,12 @@ export interface WriteMediaNameDiffOperation {
   };
   console: {
     name: ConsoleName;
-    roms: {
-      all: Roms;
-      selected: Roms;
+    games: {
+      all: ReadonlyMap<string, Game>;
+      selected: ReadonlyMap<string, Game>;
     };
   };
   media: {
     name: MediaName;
-    entries: BasenameMediaEntries;
   };
 }

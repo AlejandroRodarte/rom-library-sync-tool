@@ -1,0 +1,104 @@
+import { GAME } from "../../constants/es-de-gamelists/es-de-gamelist-item-types.constants.js";
+import buildGameLabelsAndLanguagesFromName from "../../helpers/build/games/build-game-labels-and-languages-from-name.helper.js";
+import type { EsDeGamelistItemType } from "../../types/es-de-gamelists/es-de-gamelist-item-type.type.js";
+import type { EsDeGamelistItem } from "../../types/es-de-gamelists/es-de-gamelist-item.type.js";
+import type { GameLanguage } from "../../types/games/game-language.type.js";
+import type { MediaEntry } from "../../types/media/media-entry.type.js";
+import type { MediaName } from "../../types/media/media-name.type.js";
+import type Rom from "./rom.class.js";
+
+class Game {
+  private _name: string;
+  private _labels: Set<string>;
+  private _languages: Set<GameLanguage>;
+
+  private _mediaNames: Set<MediaName>;
+  private _media: Map<MediaName, MediaEntry[]>;
+
+  private _gameEsDeGamelistItems: Map<string, EsDeGamelistItem>;
+  private _folderEsDeGamelistItems: Map<string, EsDeGamelistItem>;
+
+  private _roms: Map<string, Rom>;
+
+  constructor(name: string, mediaNames: Iterable<MediaName>) {
+    this._name = name;
+
+    const { labels, languages } = buildGameLabelsAndLanguagesFromName(
+      this._name,
+    );
+    this._labels = labels;
+    this._languages = languages;
+
+    this._mediaNames = new Set(mediaNames);
+    this._media = new Map();
+
+    this._gameEsDeGamelistItems = new Map();
+    this._folderEsDeGamelistItems = new Map();
+
+    this._roms = new Map();
+  }
+
+  public get name(): string {
+    return this._name;
+  }
+
+  public get roms(): ReadonlyMap<string, Rom> {
+    return this._roms;
+  }
+
+  public get labels(): ReadonlySet<string> {
+    return this._labels;
+  }
+
+  public get languages(): ReadonlySet<GameLanguage> {
+    return this._languages;
+  }
+
+  public get gamelist(): {
+    game: ReadonlyMap<string, EsDeGamelistItem>;
+    folder: ReadonlyMap<string, EsDeGamelistItem>;
+  } {
+    return {
+      game: this._gameEsDeGamelistItems,
+      folder: this._folderEsDeGamelistItems,
+    };
+  }
+
+  public addRom(rom: Rom): void {
+    const romExists = this._roms.has(rom.filename);
+
+    if (!romExists) {
+      const { labels, languages } = buildGameLabelsAndLanguagesFromName(
+        rom.basename,
+      );
+
+      const sameLabels = labels.difference(this._labels).size === 0;
+      const sameLanguages = languages.difference(this._languages).size === 0;
+
+      if (sameLabels && sameLanguages) this._roms.set(rom.filename, rom);
+    }
+  }
+
+  public addMedia(mediaName: MediaName, entry: MediaEntry): void {
+    const entries = this._media.get(mediaName);
+    if (entries) entries.push(entry);
+    else this._media.set(mediaName, [entry]);
+  }
+
+  public addEsDeGamelistItem(
+    type: EsDeGamelistItemType,
+    item: EsDeGamelistItem,
+  ): void {
+    if (!item.path) return;
+    if (type === GAME) this._gameEsDeGamelistItems.set(item.path, item);
+    else this._folderEsDeGamelistItems.set(item.path, item);
+  }
+
+  public getMediaEntries(
+    mediaName: MediaName,
+  ): ReadonlyArray<MediaEntry> | undefined {
+    return this._media.get(mediaName);
+  }
+}
+
+export default Game;

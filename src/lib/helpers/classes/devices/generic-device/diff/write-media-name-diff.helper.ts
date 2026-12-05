@@ -7,6 +7,7 @@ import {
 import type { WriteMediaNameDiffOperation } from "../../../../../interfaces/classes/devices/generic-device/operations/write-media-name-diff-operation.interface.js";
 import logger from "../../../../../objects/logger.object.js";
 import buildLineSetsToAddAndDeleteFromOldAndNewLists from "../../../../build/build-line-sets-to-add-and-delete-from-old-and-new-lists.helper.js";
+import buildBasenameAndExtensionFromFilename from "../../../../build/fs/build-basename-and-extension-from-filename.helper.js";
 import openFileForWriting, {
   type OpenFileForWritingError,
 } from "../../../../extras/fs/open-file-for-writing.helper.js";
@@ -24,9 +25,7 @@ const fsExtras = {
 };
 
 export type WriteMediaNameDiff =
-  | ReadUTF8LinesError
-  | OpenFileForWritingError
-  | WriteLinesError;
+  ReadUTF8LinesError | OpenFileForWritingError | WriteLinesError;
 
 const writeMediaNameDiff = async (op: WriteMediaNameDiffOperation) => {
   const [oldFilenames, listFileReadError] = await fsExtras.readUTF8Lines(
@@ -40,31 +39,25 @@ const writeMediaNameDiff = async (op: WriteMediaNameDiffOperation) => {
   );
   if (diffFileOpenError) return diffFileOpenError;
 
-  const oldRomBasenames = [
+  const oldGameNames = [
     ...new Set(
       oldFilenames.map((filename) => {
-        const lastDotIndex = filename.lastIndexOf(".");
-        if (lastDotIndex === -1) return filename;
-        const basename = filename.substring(0, lastDotIndex);
+        const { basename } = buildBasenameAndExtensionFromFilename(filename);
         return basename;
       }),
     ),
   ];
 
-  const newRomBasenames = [
-    ...new Set(
-      op.console.roms.selected.entries.map(([, rom]) => rom.base.name),
-    ),
-  ];
+  const newGameNames = [...new Set(op.console.games.selected.keys().toArray())];
 
   const sets = buildLineSetsToAddAndDeleteFromOldAndNewLists(
-    oldRomBasenames,
-    newRomBasenames,
+    oldGameNames,
+    newGameNames,
   );
 
   logger.debug(
-    `ROM basenames to possibly add media for: ${sets.add.size}.`,
-    `ROM basenames to posibly delete media from: ${sets.delete.size}`,
+    `Game names to possibly add media for: ${sets.add.size}.`,
+    `Game names to posibly delete media from: ${sets.delete.size}`,
   );
   logger.debug(
     `NOTE: remember that not all ROMs have media associated to them.`,
@@ -76,7 +69,9 @@ const writeMediaNameDiff = async (op: WriteMediaNameDiffOperation) => {
   let deleteMediaCounter = 0;
 
   for (const basenameToAdd of sets.add) {
-    const mediaEntries = op.media.entries.get(basenameToAdd);
+    const mediaEntries = op.console.games.all
+      .get(basenameToAdd)
+      ?.getMediaEntries(op.media.name);
     if (!mediaEntries) continue;
 
     for (const mediaEntry of mediaEntries) {
@@ -98,7 +93,9 @@ const writeMediaNameDiff = async (op: WriteMediaNameDiffOperation) => {
   }
 
   for (const basenameToDelete of sets.delete) {
-    const mediaEntries = op.media.entries.get(basenameToDelete);
+    const mediaEntries = op.console.games.all
+      .get(basenameToDelete)
+      ?.getMediaEntries(op.media.name);
     if (!mediaEntries) continue;
 
     for (const mediaEntry of mediaEntries) {

@@ -9,7 +9,7 @@ const buildSyncEsDeGamelistsOperations = (
   const ops: SyncEsDeGamelistsOperation[] = [];
 
   for (const [, konsole] of consoles) {
-    if (!konsole.metadata.contentTargetSkipFlags.canProcessEsDeGamelist())
+    if (!konsole.contentTargetSkipFlags.canProcessEsDeGamelist())
       continue;
 
     const projectConsoleEsDeGamelistDiffFilePath =

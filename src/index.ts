@@ -8,7 +8,7 @@ import {
   SYNC,
 } from "./lib/constants/modes/mode-names.constants.js";
 import type { GenericDeviceOpts } from "./lib/interfaces/classes/devices/generic-device/generic-device-opts.interface.js";
-import consolesGamesFilterFunctions from "./lib/objects/devices/consoles-games-filter-functions.object.js";
+import deviceConsolesMutateFunctions from "./lib/objects/devices/device-consoles-mutate-functions.object.js";
 import genericDevicePathsFromDeviceEnvDataBuilders from "./lib/objects/devices/generic-device-paths-from-device-env-data-builders.object.js";
 import environment from "./lib/objects/environment.object.js";
 import logger from "./lib/objects/logger.object.js";
@@ -32,10 +32,10 @@ const main = async () => {
             genericDevicePathsFromDeviceEnvDataBuilders[deviceName],
         },
       };
-    if (consolesGamesFilterFunctions[deviceName])
-      opts.filter = {
-        roms: {
-          consolesGamesFilterFn: consolesGamesFilterFunctions[deviceName],
+    if (deviceConsolesMutateFunctions[deviceName])
+      opts.mutate = {
+        consoles: {
+          fn: deviceConsolesMutateFunctions[deviceName],
         },
       };
 

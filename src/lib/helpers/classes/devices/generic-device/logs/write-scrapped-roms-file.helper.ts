@@ -8,8 +8,7 @@ import writeLines, {
 } from "../../../../extras/fs/write-lines.helper.js";
 
 export type WriteScrappedRomsFileError =
-  | OpenFileForWritingError
-  | WriteLinesError;
+  OpenFileForWritingError | WriteLinesError;
 
 const writeScrappedRomsFile = async (
   consoles: Consoles,
@@ -24,10 +23,15 @@ const writeScrappedRomsFile = async (
 
   for (const [consoleName, konsole] of consoles) {
     lines.push(`%%%%% Scrapped titles found from console ${consoleName} %%%%%`);
-    for (const [titleName, title] of konsole.games.scrappedTitles) {
+    for (const [titleName, title] of konsole.scrappedTitles) {
       lines.push(`===== Title: ${titleName} =====`);
-      for (const [, rom] of title.allRoms.entries)
-        lines.push(`ROM: ${rom.file.name}`);
+      for (const [, game] of title.games)
+        lines.push(
+          ...game.roms
+            .values()
+            .map((rom) => rom.filename)
+            .toArray(),
+        );
     }
   }
 

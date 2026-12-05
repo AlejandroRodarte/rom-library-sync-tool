@@ -16,10 +16,8 @@ const buildWriteMediaNameDiffOperations = (
     if (!projectConsoleMediaListFilePaths || !projectConsoleMediaDiffFilePaths)
       continue;
 
-    for (const [mediaName, basenameMediaEntries] of konsole.medias) {
-      if (
-        !konsole.metadata.contentTargetSkipFlags.canProcessMediaName(mediaName)
-      )
+    for (const mediaName of konsole.mediaNames) {
+      if (!konsole.contentTargetSkipFlags.canProcessMediaName(mediaName))
         continue;
 
       const projectConsoleMediaNameListFilePath =
@@ -45,14 +43,13 @@ const buildWriteMediaNameDiffOperations = (
         },
         console: {
           name: konsole.name,
-          roms: {
-            all: konsole.games.allRoms,
-            selected: konsole.games.selectedRoms,
+          games: {
+            all: konsole.games,
+            selected: konsole.selectedGames,
           },
         },
         media: {
           name: mediaName,
-          entries: basenameMediaEntries,
         },
       });
     }

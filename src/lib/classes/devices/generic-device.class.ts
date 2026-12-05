@@ -7,7 +7,7 @@ import {
   FS,
   SFTP,
 } from "../../constants/file-io/file-io-strategies.constants.js";
-import { ES_DE_GAMELIST_NAME } from "../../constants/roms/rom-title-name-build-strategies.constants.js";
+import { ES_DE_GAMELIST_NAME } from "../../constants/titles/title-name-build-strategies.constants.js";
 import buildGenericDevicePathsUsingDefaultStrategy from "../../helpers/classes/devices/generic-device/build/paths/build-generic-device-paths-using-default-strategy.helper.js";
 import writeEsDeGamelistsDiffs from "../../helpers/classes/devices/generic-device/diff/write-es-de-gamelists-diffs.helper.js";
 import writeMediaDiffs from "../../helpers/classes/devices/generic-device/diff/write-media-diffs.helper.js";
@@ -17,9 +17,9 @@ import writeMediaLists from "../../helpers/classes/devices/generic-device/list/w
 import writeRomsLists from "../../helpers/classes/devices/generic-device/list/write-roms-lists.helper.js";
 import writeDuplicateRomsFile from "../../helpers/classes/devices/generic-device/logs/write-duplicate-roms-file.helper.js";
 import writeScrappedRomsFile from "../../helpers/classes/devices/generic-device/logs/write-scrapped-roms-file.helper.js";
-import populateConsolesGamelists from "../../helpers/classes/devices/generic-device/populate/populate-consoles-gamelists.helper.js";
-import populateConsolesGames from "../../helpers/classes/devices/generic-device/populate/populate-consoles-games.helper.js";
-import populateConsolesMedias from "../../helpers/classes/devices/generic-device/populate/populate-consoles-medias.helper.js";
+import populateConsoleTitlesUsingGamelistXmlNodes from "../../helpers/classes/devices/generic-device/populate/populate-console-titles-using-gamelist-xml-nodes.helper.js";
+import populateConsoleTitlesUsingMediaDirectoryEntries from "../../helpers/classes/devices/generic-device/populate/populate-console-titles-using-media-directory-entries.helper.js";
+import populateConsoleTitlesUsingRomDirectoryEntries from "../../helpers/classes/devices/generic-device/populate/populate-console-titles-using-rom-directory-entries.helper.js";
 import syncEsDeGamelists from "../../helpers/classes/devices/generic-device/sync/sync-es-de-gamelists.helper.js";
 import syncMedia from "../../helpers/classes/devices/generic-device/sync/sync-media.helper.js";
 import syncRoms from "../../helpers/classes/devices/generic-device/sync/sync-roms.helper.js";
@@ -33,7 +33,7 @@ import type { ExistsFalseErrors } from "../../helpers/extras/fs/exists.helper.js
 import fileExists, {
   type FileExistsError,
 } from "../../helpers/extras/fs/file-exists.helper.js";
-import filterConsolesGamesUsingDefaultStrategy from "../../helpers/mutate/consoles/filters/filter-consoles-games-using-default-strategy.helper.js";
+import mutateConsolesUsingDefaultStrategy from "../../helpers/mutate/consoles/mutate-consoles-using-default-strategy.helper.js";
 import type { GenericDeviceOpts } from "../../interfaces/classes/devices/generic-device/generic-device-opts.interface.js";
 import type { GenericDevicePaths } from "../../interfaces/classes/devices/generic-device/paths/generic-device-paths.interface.js";
 import type { Debug } from "../../interfaces/debug.interface.js";
@@ -49,9 +49,8 @@ import logger from "../../objects/logger.object.js";
 import type { ConsoleName } from "../../types/consoles/console-name.type.js";
 import type { Consoles } from "../../types/consoles/consoles.type.js";
 import type { DeepPartial } from "../../types/deep-partial.type.js";
-import type { RomTitleNameBuildStrategy } from "../../types/roms/rom-title-name-build-strategy.type.js";
-import ConsoleMetadata from "../entities/console-metadata.class.js";
-import Console from "../entities/console.class.js";
+import type { TitleNameBuildStrategy } from "../../types/titles/title-name-build-strategy.type.js";
+import Console from "../entities/console.new.class.js";
 import DeviceContentTargetsSkipFlags from "../entities/device-content-targets-skip-flags.class.js";
 import AppValidationError from "../errors/app-validation-error.class.js";
 import FileIOExistsError from "../errors/file-io-exists-error.class.js";
@@ -95,7 +94,7 @@ class GenericDevice implements Device, Debug {
   private _paths: GenericDevicePaths;
   private _consoles: Consoles;
   private _contentTargetSkipFlags: DeviceContentTargetsSkipFlags;
-  private _titleNameBuildStrategy: RomTitleNameBuildStrategy;
+  private _titleNameBuildStrategy: TitleNameBuildStrategy;
   private _fileIOExtras: FileIOExtras;
 
   public constructor(
@@ -105,7 +104,7 @@ class GenericDevice implements Device, Debug {
   ) {
     this._name = name;
     this._titleNameBuildStrategy =
-      envData.generic.populate.games.titleName.strategy;
+      envData.generic.populate.titles.name.build.strategy.name;
 
     this._opts = {
       build: {
@@ -114,9 +113,9 @@ class GenericDevice implements Device, Debug {
             buildGenericDevicePathsUsingDefaultStrategy,
         },
       },
-      filter: {
-        roms: {
-          consolesGamesFilterFn: filterConsolesGamesUsingDefaultStrategy,
+      mutate: {
+        consoles: {
+          fn: mutateConsolesUsingDefaultStrategy,
         },
       },
     };
@@ -124,9 +123,8 @@ class GenericDevice implements Device, Debug {
     if (opts?.build?.paths?.deviceEnvDataToGenericDevicePathsFn)
       this._opts.build.paths.deviceEnvDataToGenericDevicePathsFn =
         opts.build.paths.deviceEnvDataToGenericDevicePathsFn;
-    if (opts?.filter?.roms?.consolesGamesFilterFn)
-      this._opts.filter.roms.consolesGamesFilterFn =
-        opts.filter.roms.consolesGamesFilterFn;
+    if (opts?.mutate?.consoles?.fn)
+      this._opts.mutate.consoles.fn = opts.mutate.consoles.fn;
 
     this._paths = this._opts.build.paths.deviceEnvDataToGenericDevicePathsFn(
       this._name,
@@ -157,7 +155,7 @@ class GenericDevice implements Device, Debug {
     )) {
       const newConsole = new Console(
         consoleEnvData.name,
-        new ConsoleMetadata(consoleEnvData["content-targets"].media.names),
+        consoleEnvData["content-targets"].media.names,
       );
       this._consoles.set(consoleEnvData.name, newConsole);
     }
@@ -232,7 +230,7 @@ class GenericDevice implements Device, Debug {
     }
 
     await this.populate();
-    this.filter();
+    this.mutate();
     await this.write.diffs();
   };
 
@@ -280,23 +278,27 @@ class GenericDevice implements Device, Debug {
   };
 
   populate: () => Promise<void> = async () => {
-    if (this._titleNameBuildStrategy === ES_DE_GAMELIST_NAME)
-      await populateConsolesGamelists(this._consoles);
-
-    await populateConsolesGames(this._consoles, this._titleNameBuildStrategy);
+    if (
+      this._contentTargetSkipFlags.canProcessEsDeGamelists() ||
+      this._titleNameBuildStrategy === ES_DE_GAMELIST_NAME
+    )
+      await populateConsoleTitlesUsingGamelistXmlNodes(
+        this._consoles,
+        this._titleNameBuildStrategy,
+      );
 
     if (this._contentTargetSkipFlags.canProcessMedia())
-      await populateConsolesMedias(this._consoles);
+      await populateConsoleTitlesUsingMediaDirectoryEntries(this._consoles);
 
-    if (
-      this._contentTargetSkipFlags.canProcessEsDeGamelists() &&
-      this._titleNameBuildStrategy !== ES_DE_GAMELIST_NAME
-    )
-      await populateConsolesGamelists(this._consoles);
+    if (this._contentTargetSkipFlags.canProcessRoms())
+      await populateConsoleTitlesUsingRomDirectoryEntries(
+        this._consoles,
+        this._titleNameBuildStrategy,
+      );
   };
 
-  filter: () => void = () => {
-    this._opts.filter.roms.consolesGamesFilterFn(this._consoles);
+  mutate: () => void = () => {
+    this._opts.mutate.consoles.fn(this._consoles);
   };
 
   write = {
@@ -408,7 +410,7 @@ class GenericDevice implements Device, Debug {
       .join(", ")}, `;
 
     for (const [, konsole] of this._consoles)
-      content += `${konsole.name}-media-names: ${konsole.metadata.mediaNames.join(", ")} `;
+      content += `${konsole.name}-media-names: ${konsole.mediaNames.join(", ")} `;
 
     content += "}";
     return content;
@@ -435,7 +437,7 @@ class GenericDevice implements Device, Debug {
     return this._consoles
       .values()
       .every((konsole) =>
-        konsole.metadata.contentTargetSkipFlags.canProcessAllContentTargets(),
+        konsole.contentTargetSkipFlags.canProcessAllContentTargets(),
       );
   };
 }

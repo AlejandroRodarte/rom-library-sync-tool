@@ -1,4 +1,5 @@
-import type Roms from "../../../../../classes/entities/roms.class.js";
+import type Game from "../../../../../classes/entities/game.class.js";
+import type Rom from "../../../../../classes/entities/rom.class.js";
 import type { ConsoleName } from "../../../../../types/consoles/console-name.type.js";
 
 export interface WriteRomsDiffOperation {
@@ -15,8 +16,10 @@ export interface WriteRomsDiffOperation {
   console: {
     name: ConsoleName;
     roms: {
-      all: Roms;
-      selected: Roms;
+      all: ReadonlyMap<string, Rom>;
+    };
+    games: {
+      selected: ReadonlyMap<string, Game>;
     };
   };
 }

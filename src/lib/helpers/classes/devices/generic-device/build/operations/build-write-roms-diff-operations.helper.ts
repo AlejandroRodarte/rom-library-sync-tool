@@ -9,7 +9,7 @@ const buildWriteRomsDiffOperations = (
   const ops: WriteRomsDiffOperation[] = [];
 
   for (const [, konsole] of consoles) {
-    if (!konsole.metadata.contentTargetSkipFlags.canProcessRoms()) continue;
+    if (!konsole.contentTargetSkipFlags.canProcessRoms()) continue;
 
     const projectConsoleListRomsFile =
       paths.files.project.lists.roms.consoles[konsole.name];
@@ -31,8 +31,10 @@ const buildWriteRomsDiffOperations = (
       console: {
         name: konsole.name,
         roms: {
-          all: konsole.games.allRoms,
-          selected: konsole.games.selectedRoms,
+          all: konsole.roms,
+        },
+        games: {
+          selected: konsole.selectedGames,
         },
       },
     });

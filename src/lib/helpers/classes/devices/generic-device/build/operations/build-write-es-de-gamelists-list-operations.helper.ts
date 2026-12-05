@@ -9,7 +9,7 @@ const buildWriteEsDeGamelistsListOperations = (
   const ops: WriteEsDeGamelistsListOperation[] = [];
 
   for (const [, konsole] of consoles) {
-    if (!konsole.metadata.contentTargetSkipFlags.canProcessEsDeGamelist())
+    if (!konsole.contentTargetSkipFlags.canProcessEsDeGamelist())
       continue;
 
     const projectConsoleGamelistFile =

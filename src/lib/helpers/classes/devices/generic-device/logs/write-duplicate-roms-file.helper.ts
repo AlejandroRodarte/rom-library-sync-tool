@@ -8,8 +8,7 @@ import writeLines, {
 } from "../../../../extras/fs/write-lines.helper.js";
 
 export type WriteDuplicateRomsFileError =
-  | OpenFileForWritingError
-  | WriteLinesError;
+  OpenFileForWritingError | WriteLinesError;
 
 const writeDuplicateRomsFile = async (
   consoles: Consoles,
@@ -23,17 +22,28 @@ const writeDuplicateRomsFile = async (
   let lines: string[] = [];
 
   for (const [consoleName, konsole] of consoles) {
-    lines.push(`%%%%% Duplicates found on console ${consoleName} %%%%%`);
-    for (const [romsSelected, titles] of konsole.games.duplicateTitles) {
+    lines.push(
+      `%%%%% Duplicates found on console ${consoleName} - ${konsole.duplicateTitles
+        .values()
+        .reduce<number>((acc, cv) => {
+          acc += cv.size;
+          return acc;
+        }, 0)} entries %%%%%`,
+    );
+    for (const [romsSelected, titles] of konsole.duplicateTitles) {
       lines.push(`***** Titles with ${romsSelected} duplicates *****`);
       for (const [titleName, title] of titles) {
         lines.push(`===== Title: ${titleName} =====`);
-        for (const [, rom] of title.selectedRoms.entries)
-          lines.push(`ROM: ${rom.file.name}`);
+        for (const [, game] of title.selectedGames)
+          lines.push(
+            ...game.roms
+              .values()
+              .map((rom) => rom.filename)
+              .toArray(),
+          );
       }
     }
   }
-
   const writeLinesError = await writeLines(fileHandle, lines, "utf8");
 
   if (writeLinesError) {

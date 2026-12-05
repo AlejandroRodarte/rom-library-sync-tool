@@ -14,7 +14,6 @@ import deviceNamesFromModes from "./build-device-names-from-modes.helper.js";
 import buildDeviceNamesFromRawValue from "./build-device-names-from-raw-value.helper.js";
 import buildConsoleNamesFromRawValue from "./build-console-names-from-raw-value.helper.js";
 import buildContentTargetNamesFromRawValue from "./build-content-target-names-from-raw-value.helper.js";
-import ALL_ROM_TITLE_NAME_BUILD_STRATEGIES from "../../../constants/roms/all-rom-title-name-build-strategies.constant.js";
 import type { ContentTargetName } from "../../../types/content-targets/content-target-name.type.js";
 import buildContentTargetNamesFromModes from "./build-content-target-names-from-modes.helper.js";
 import readFileSync from "../../wrappers/modules/fs/read-file-sync.helper.js";
@@ -24,6 +23,7 @@ import buildConsolesMediaNamesFromRawValue from "./build-consoles-media-names-fr
 import ALL_MEDIA_NAMES from "../../../constants/media/all-media-names.constant.js";
 import AppNotFoundError from "../../../classes/errors/app-not-found-error.class.js";
 import type { GenericDeviceConsolesDataEnvData } from "../../../types/classes/devices/generic-device/env/generic-device-consoles-data-env-data.type.js";
+import ALL_TITLE_NAME_BUILD_STRATEGIES from "../../../constants/titles/all-title-name-build-strategies.constant.js";
 
 const buildEnvironment = (): Environment => {
   const [environmentFileRawContent, readFileError] = readFileSync(
@@ -136,7 +136,7 @@ const buildEnvironment = (): Environment => {
       deviceData.populate.games.titleName.build.strategy.name;
     if (!typeGuards.isRomTitleNameBuildStrategy(titleNameBuildStrategyName))
       throw new AppValidationError(
-        `${titleNameBuildStrategyName} is not a valid strategy to build ROM title names. Please choose one of the following: ${ALL_ROM_TITLE_NAME_BUILD_STRATEGIES.join(", ")}.`,
+        `${titleNameBuildStrategyName} is not a valid strategy to build ROM title names. Please choose one of the following: ${ALL_TITLE_NAME_BUILD_STRATEGIES.join(", ")}.`,
       );
 
     /**
@@ -419,9 +419,13 @@ const buildEnvironment = (): Environment => {
     devicesData[officialDeviceName] = {
       generic: {
         populate: {
-          games: {
-            titleName: {
-              strategy: titleNameBuildStrategyName,
+          titles: {
+            name: {
+              build: {
+                strategy: {
+                  name: titleNameBuildStrategyName,
+                },
+              },
             },
           },
         },

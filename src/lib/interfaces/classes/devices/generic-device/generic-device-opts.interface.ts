@@ -1,10 +1,10 @@
-import type { ConsolesGamesFilterFn } from "../../../../types/consoles/consoles-games-filter-fn.type.js";
+import type { ConsolesMutateFn } from "../../../../types/consoles/consoles-mutate-fn.type.js";
 import type { DeviceEnvDataToGenericDevicePathsFn } from "../../../../types/paths/device-env-data-to-generic-device-paths-fn.type.js";
 
 export interface GenericDeviceOpts {
-  filter: {
-    roms: {
-      consolesGamesFilterFn: ConsolesGamesFilterFn;
+  mutate: {
+    consoles: {
+      fn: ConsolesMutateFn;
     };
   };
   build: {

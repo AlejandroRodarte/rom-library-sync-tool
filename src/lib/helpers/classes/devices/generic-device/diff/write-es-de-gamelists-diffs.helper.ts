@@ -50,7 +50,7 @@ const writeEsDeGamelistsDiffs = async (
     const konsole = consoles.get(op.console.name);
     if (!konsole) continue;
 
-    konsole.metadata.contentTargetSkipFlags.skipEsDeGamelists();
+    konsole.contentTargetSkipFlags.skipEsDeGamelists();
   }
 };
 

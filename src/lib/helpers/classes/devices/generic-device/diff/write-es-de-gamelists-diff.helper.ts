@@ -8,15 +8,16 @@ import writeLine, {
 import buildEsDeGamelistRootXmlNodeChildrenFromGamelistXmlFile, {
   type BuildEsDeGamelistRootXmlNodeChildrenFromGamelistXmlFileError,
 } from "../build/xml/build-es-de-gamelist-root-xml-node-children-from-gamelist-xml-file.helper.js";
-import Gamelist, {
-  type XmlMethodError,
-} from "../../../../../classes/entities/gamelist.class.js";
-import populateGamelistWithXmlNodes from "../populate/populate-gamelist-with-xml-nodes.helper.js";
 import deviceEsDeGamelistItemFields from "../../../../../objects/es-de-gamelists/device-es-de-gamelist-item-fields.object.js";
 import buildEsDeGamelistAlternativeEmulators from "../build/es-de-gamelists/build-es-de-gamelist-alternative-emulators.helper.js";
 import buildStringWithoutFirstLine from "../../../../build/build-string-without-first-line.helper.js";
 import type { WriteEsDeGamelistsDiffOperation } from "../../../../../interfaces/classes/devices/generic-device/operations/write-es-de-gamelists-diff-operation.interface.js";
 import logger from "../../../../../objects/logger.object.js";
+import type { EsDeGamelistItem } from "../../../../../types/es-de-gamelists/es-de-gamelist-item.type.js";
+import buildEsDeGamelistEntryFromGamelistChildXmlNode from "../build/es-de-gamelists/build-es-de-gamelist-entry-from-gamelist-child-xml-node.helper.js";
+import buildObject, {
+  type BuildObjectError,
+} from "../../../../wrappers/modules/xml2js/build-object.helper.js";
 
 const fsExtras = {
   writeLine,
@@ -27,9 +28,15 @@ const build = {
   stringWithoutFirstLine: buildStringWithoutFirstLine,
 };
 
+const wrappers = {
+  xml2js: {
+    buildObject,
+  },
+};
+
 export type WriteEsDeGamelistsDiffError =
   | BuildEsDeGamelistRootXmlNodeChildrenFromGamelistXmlFileError
-  | XmlMethodError
+  | BuildObjectError
   | OpenFileForWritingError
   | WriteLineError;
 
@@ -48,38 +55,60 @@ const writeEsDeGamelistsDiff = async (
     );
   if (xmlBuildError) return xmlBuildError;
 
-  const deviceGamelist = new Gamelist();
+  const deviceGamelist: {
+    game: Map<string, EsDeGamelistItem>;
+    folder: Map<string, EsDeGamelistItem>;
+  } = {
+    game: new Map(),
+    folder: new Map(),
+  };
 
   const deviceGameXmlNodes =
     deviceEsDeGamelistXmlNodes.gameList?.at(0)?.game || [];
   const deviceFolderXmlNodes =
     deviceEsDeGamelistXmlNodes.gameList?.at(0)?.folder || [];
 
-  populateGamelistWithXmlNodes(deviceGamelist, {
-    game: {
-      xmlNodes: deviceGameXmlNodes,
-      fields: deviceEsDeGamelistItemFields,
-    },
-    folder: {
-      xmlNodes: deviceFolderXmlNodes,
-      fields: deviceEsDeGamelistItemFields,
-    },
-  });
+  for (const gameXmlNode of deviceGameXmlNodes) {
+    const path = gameXmlNode.path?.at(0);
+    if (!path) continue;
+
+    const esDeGamelistEntry = buildEsDeGamelistEntryFromGamelistChildXmlNode(
+      gameXmlNode,
+      deviceEsDeGamelistItemFields,
+    );
+    if (!esDeGamelistEntry) continue;
+
+    const [esDeGamelistItemPath, esDeGamelistItem] = esDeGamelistEntry;
+    deviceGamelist.game.set(esDeGamelistItemPath, esDeGamelistItem);
+  }
+
+  for (const folderXmlNode of deviceFolderXmlNodes) {
+    const path = folderXmlNode.path?.at(0);
+    if (!path) continue;
+
+    const esDeGamelistEntry = buildEsDeGamelistEntryFromGamelistChildXmlNode(
+      folderXmlNode,
+      deviceEsDeGamelistItemFields,
+    );
+    if (!esDeGamelistEntry) continue;
+
+    const [esDeGamelistItemPath, esDeGamelistItem] = esDeGamelistEntry;
+    deviceGamelist.folder.set(esDeGamelistItemPath, esDeGamelistItem);
+  }
 
   let gameNodesAdded = 0;
   let folderNodesAdded = 0;
 
-  for (const [dbRomFilename, dbEsDeGamelistItem] of op.console.gamelist
-    .gameEntries) {
-    if (deviceGamelist.hasGame(dbRomFilename)) continue;
-    deviceGamelist.addGame(dbRomFilename, dbEsDeGamelistItem);
+  for (const [gamePath, gameEsDeGamelistItem] of op.console.gamelist.game) {
+    if (deviceGamelist.game.has(gamePath)) continue;
+    deviceGamelist.game.set(gamePath, gameEsDeGamelistItem);
     gameNodesAdded++;
   }
 
-  for (const [dbRomDirname, dbEsDeGamelistItem] of op.console.gamelist
-    .folderEntries) {
-    if (deviceGamelist.hasFolder(dbRomDirname)) continue;
-    deviceGamelist.addFolder(dbRomDirname, dbEsDeGamelistItem);
+  for (const [folderPath, folderEsDeGamelistItem] of op.console.gamelist
+    .folder) {
+    if (deviceGamelist.folder.has(folderPath)) continue;
+    deviceGamelist.folder.set(folderPath, folderEsDeGamelistItem);
     folderNodesAdded++;
   }
 
@@ -88,8 +117,15 @@ const writeEsDeGamelistsDiff = async (
     `Folder XML nodes to add: ${folderNodesAdded}.`,
   );
 
-  const [deviceGamelistXml, serializationError] = deviceGamelist.xml();
-  if (serializationError) return serializationError;
+  const builder = new xml2Js.Builder({ rootName: "gameList" });
+
+  const [deviceGamelistXml, xmlSerializationError] =
+    wrappers.xml2js.buildObject(builder, {
+      game: deviceGamelist.game.values().toArray(),
+      folder: deviceGamelist.folder.values().toArray(),
+    });
+
+  if (xmlSerializationError) return xmlSerializationError;
 
   const deviceAlternativeEmulatorLabels =
     deviceEsDeGamelistXmlNodes.alternativeEmulator?.at(0)?.label || [];

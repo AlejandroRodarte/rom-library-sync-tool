@@ -52,7 +52,7 @@ const writeMediaLists = async (
     const konsole = consoles.get(op.names.console);
     if (!konsole) continue;
 
-    konsole.metadata.contentTargetSkipFlags.skipMediaName(op.names.media);
+    konsole.contentTargetSkipFlags.skipMediaName(op.names.media);
   }
 };
 
