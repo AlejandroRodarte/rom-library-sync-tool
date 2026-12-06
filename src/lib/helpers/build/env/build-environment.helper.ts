@@ -130,10 +130,10 @@ const buildEnvironment = (): Environment => {
       );
 
     /**
-     * device.populate.games.titleName.build.strategy.name
+     * device.populate.titles.name.build.strategy.name
      **/
     const titleNameBuildStrategyName =
-      deviceData.populate.games.titleName.build.strategy.name;
+      deviceData.populate.titles.name.build.strategy.name;
     if (!typeGuards.isRomTitleNameBuildStrategy(titleNameBuildStrategyName))
       throw new AppValidationError(
         `${titleNameBuildStrategyName} is not a valid strategy to build ROM title names. Please choose one of the following: ${ALL_TITLE_NAME_BUILD_STRATEGIES.join(", ")}.`,

@@ -27,8 +27,8 @@ export interface JsonRawEnvironment {
     data: {
       [deviceName: string]: {
         populate: {
-          games: {
-            titleName: {
+          titles: {
+            name: {
               build: {
                 strategy: {
                   name: string;
