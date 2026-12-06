@@ -63,6 +63,8 @@ import Fs from "../file-io/fs.class.js";
 import Sftp from "../file-io/sftp.class.js";
 import SftpClient from "../sftp/sftp-client.class.js";
 import { DEVICES_DIR_PATH } from "../../constants/paths.constants.js";
+import ls from "../../helpers/extras/fs/ls.helper.js";
+import type { ReaddirError } from "../../helpers/wrappers/modules/fs/readdir.helper.js";
 
 const fsExtras = {
   writeDuplicateRomsFile,
@@ -70,6 +72,7 @@ const fsExtras = {
   createEmptyFile,
   fileExists,
   deleteFile,
+  ls,
 };
 
 type ListMethodError =
@@ -87,6 +90,8 @@ type SyncMethodError =
   | CreateEmptyFileError;
 
 type SyncedFileExistsMethodError = FileExistsError | ExistsFalseErrors;
+
+type ClearProjectDiffDirsError = ReaddirError | DeleteFileError;
 
 class GenericDevice implements Device, Debug {
   ConnectMethodErrorType!: FileIOConnectMethodError;
@@ -346,6 +351,10 @@ class GenericDevice implements Device, Debug {
       }
     },
     diffs: async (): Promise<void> => {
+      const clearProjectDiffDirsError = await this._clearProjectDiffDirs();
+      if (clearProjectDiffDirsError)
+        this._contentTargetSkipFlags.skipAllContentTargets();
+
       if (this._contentTargetSkipFlags.canProcessRoms()) {
         const pathsValidationError = await writeRomsDiffs(
           this._paths,
@@ -521,6 +530,52 @@ class GenericDevice implements Device, Debug {
             `${konsole.name}.failed.txt`,
           );
       }
+    }
+  };
+
+  private _clearProjectDiffDirs: () => Promise<
+    ClearProjectDiffDirsError | undefined
+  > = async () => {
+    const [romEntries, romEntriesReaddirError] = await fsExtras.ls(
+      this._paths.dirs.project.diffs["content-targets"].roms,
+    );
+    if (romEntriesReaddirError) return romEntriesReaddirError;
+
+    for (const romEntry of romEntries) {
+      if (!romEntry.is.file) continue;
+      const deleteFileError = await fsExtras.deleteFile(romEntry.path);
+      if (deleteFileError) return deleteFileError;
+    }
+
+    const [mediaEntries, mediaEntriesReaddirError] = await fsExtras.ls(
+      this._paths.dirs.project.diffs["content-targets"].media.base,
+    );
+    if (mediaEntriesReaddirError) return mediaEntriesReaddirError;
+
+    for (const mediaEntry of mediaEntries) {
+      if (!mediaEntry.is.dir) continue;
+
+      const [mediaNameEntries, mediaNameEntriesError] = await fsExtras.ls(
+        mediaEntry.path,
+      );
+      if (mediaNameEntriesError) return mediaNameEntriesError;
+
+      for (const mediaNameEntry of mediaNameEntries) {
+        if (!mediaNameEntry.is.file) continue;
+        const deleteFileError = await fsExtras.deleteFile(mediaNameEntry.path);
+        if (deleteFileError) return deleteFileError;
+      }
+    }
+
+    const [gamelistEntries, gamelistEntriesReaddirError] = await fsExtras.ls(
+      this._paths.dirs.project.diffs["content-targets"]["es-de-gamelists"],
+    );
+    if (gamelistEntriesReaddirError) return gamelistEntriesReaddirError;
+
+    for (const gamelistEntry of gamelistEntries) {
+      if (!gamelistEntry.is.file) continue;
+      const deleteFileError = await fsExtras.deleteFile(gamelistEntry.path);
+      if (deleteFileError) return deleteFileError;
     }
   };
 }
