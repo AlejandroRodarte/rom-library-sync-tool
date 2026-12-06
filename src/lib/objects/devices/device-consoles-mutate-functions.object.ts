@@ -1,4 +1,6 @@
+import type Title from "../../classes/entities/title.new.class.js";
 import {
+  NINTENDO_GAMEBOY_ADVANCE,
   NINTENDO_GAMECUBE,
   NINTENDO_WII,
   PLAYSTATION_PORTABLE,
@@ -7,6 +9,13 @@ import mutateConsolesUsingDefaultStrategy from "../../helpers/mutate/consoles/mu
 import mutateTitleUsingDefaultStrategy from "../../helpers/mutate/titles/mutate-title-using-default-strategy.helper.js";
 import mutateTitlesByName from "../../helpers/mutate/titles/mutate-titles-by-name.helper.js";
 import type { ConsolesMutateFn } from "../../types/consoles/consoles-mutate-fn.type.js";
+
+const steamArtworkTitleMutation = (title: Title) => {
+  title.addMediaName("covers");
+  title.addMediaName("fanart");
+  title.addMediaName("titlescreens");
+  title.addMediaName("physicalmedia");
+};
 
 const deviceConsolesMutateFunctions: {
   [deviceName: string]: ConsolesMutateFn;
@@ -18,6 +27,17 @@ const deviceConsolesMutateFunctions: {
         mutateTitleUsingDefaultStrategy(title);
 
       switch (konsole.name) {
+        case NINTENDO_GAMEBOY_ADVANCE:
+          mutateTitlesByName(
+            konsole.titles,
+            new Map(
+              ["Advance Wars", "Mario vs. Donkey Kong"].map((titleName) => [
+                titleName,
+                steamArtworkTitleMutation,
+              ]),
+            ),
+          );
+          break;
         case NINTENDO_GAMECUBE:
           mutateTitlesByName(
             konsole.titles,
