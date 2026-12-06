@@ -9,7 +9,7 @@ import type { EsDeGamelistItem } from "../../types/es-de-gamelists/es-de-gamelis
 
 class Console {
   private _name: ConsoleName;
-  private _mediaNames: MediaName[];
+  private _mediaNames: Set<MediaName>;
   private _contentTargetSkipFlags: ConsoleContentTargetsSkipFlags;
 
   private _titles: Map<string, Title>;
@@ -26,12 +26,10 @@ class Console {
     folder: Map<string, EsDeGamelistItem>;
   };
 
-  constructor(name: ConsoleName, mediaNames: MediaName[]) {
+  constructor(name: ConsoleName, mediaNames: Iterable<MediaName>) {
     this._name = name;
-    this._mediaNames = mediaNames;
-    this._contentTargetSkipFlags = new ConsoleContentTargetsSkipFlags(
-      this._mediaNames,
-    );
+    this._mediaNames = new Set(mediaNames);
+    this._contentTargetSkipFlags = new ConsoleContentTargetsSkipFlags();
 
     this._titles = new Map();
     this._scrappedTitles = new Map();
@@ -52,8 +50,19 @@ class Console {
     return this._name;
   }
 
-  public get mediaNames(): ReadonlyArray<MediaName> {
+  public get mediaNames(): ReadonlySet<MediaName> {
     return this._mediaNames;
+  }
+
+  public get selectedGamesMediaNames(): ReadonlySet<MediaName> {
+    const masterSet: Set<MediaName> = new Set();
+
+    for (const [, title] of this._titles)
+      for (const [, selectedGame] of title.selectedGames)
+        for (const mediaName of selectedGame.mediaNames)
+          masterSet.add(mediaName);
+
+    return masterSet;
   }
 
   public get contentTargetSkipFlags(): ConsoleContentTargetsSkipFlags {

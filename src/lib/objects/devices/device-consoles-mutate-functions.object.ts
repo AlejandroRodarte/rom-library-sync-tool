@@ -25,11 +25,11 @@ const deviceConsolesMutateFunctions: {
               [
                 "Luigi's Mansion",
                 (title) => {
-                  title.unselectOneGame("Luigi's Mansion (USA, Canada).rvz", {
+                  title.unselectOneGame("Luigi's Mansion (USA, Canada)", {
                     force: true,
                   });
                   title.selectOneGame(
-                    "Luigi's Mansion (Europe) (En,Fr,De,Es,It) (Rev 1).rvz",
+                    "Luigi's Mansion (Europe) (En,Fr,De,Es,It) (Rev 1)",
                     { force: true },
                   );
                 },

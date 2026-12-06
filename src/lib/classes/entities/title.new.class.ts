@@ -111,6 +111,11 @@ class Title {
     }
   }
 
+  public addMediaName(mediaName: MediaName): void {
+    this._mediaNames.add(mediaName);
+    for (const [, game] of this._games) game.addMediaName(mediaName);
+  }
+
   public getGame(name: string): Game | undefined {
     return this._games.get(name);
   }

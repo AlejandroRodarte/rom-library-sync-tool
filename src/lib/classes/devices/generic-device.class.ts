@@ -1,3 +1,4 @@
+import path from "path";
 import {
   ES_DE_GAMELISTS,
   MEDIA,
@@ -44,12 +45,14 @@ import type {
   FileIO,
   DisconnectMethodError as FileIODisconnectMethodError,
 } from "../../interfaces/file-io.interface.js";
+import databasePaths from "../../objects/database-paths.object.js";
 import environment from "../../objects/environment.object.js";
 import logger from "../../objects/logger.object.js";
 import type { ConsoleName } from "../../types/consoles/console-name.type.js";
 import type { Consoles } from "../../types/consoles/consoles.type.js";
 import type { DeepPartial } from "../../types/deep-partial.type.js";
 import type { TitleNameBuildStrategy } from "../../types/titles/title-name-build-strategy.type.js";
+import type { ValidateMethodError as ValidateDatabasePathsMethodError } from "../database-paths.class.js";
 import Console from "../entities/console.new.class.js";
 import DeviceContentTargetsSkipFlags from "../entities/device-content-targets-skip-flags.class.js";
 import AppValidationError from "../errors/app-validation-error.class.js";
@@ -59,6 +62,7 @@ import FileIOExtras from "../file-io/file-io-extras.class.js";
 import Fs from "../file-io/fs.class.js";
 import Sftp from "../file-io/sftp.class.js";
 import SftpClient from "../sftp/sftp-client.class.js";
+import { DEVICES_DIR_PATH } from "../../constants/paths.constants.js";
 
 const fsExtras = {
   writeDuplicateRomsFile,
@@ -71,7 +75,10 @@ const fsExtras = {
 type ListMethodError =
   SyncedFileExistsMethodError | AppValidationError | DeleteFileError;
 
-type DiffMethodError = SyncedFileExistsMethodError | FileIOExistsError;
+type DiffMethodError =
+  | SyncedFileExistsMethodError
+  | FileIOExistsError
+  | ValidateDatabasePathsMethodError;
 
 type SyncMethodError =
   | SyncedFileExistsMethodError
@@ -229,6 +236,9 @@ class GenericDevice implements Device, Debug {
       );
     }
 
+    const databaseValidationError = await databasePaths.validate();
+    if (databaseValidationError) return databaseValidationError;
+
     await this.populate();
     this.mutate();
     await this.write.diffs();
@@ -249,6 +259,9 @@ class GenericDevice implements Device, Debug {
         `Empty "synced" file present in device ${this._name} directory. This means the last action you did against ${this._name} was to sync it. In order to avoid the loss of game metadata, it is highly recommended to run the "list" mode for all consoles before running the "sync" mode again. Will "ban" this device (skip all content-targets).`,
       );
     }
+
+    const databaseValidationError = await databasePaths.validate();
+    if (databaseValidationError) return databaseValidationError;
 
     await this.write.sync();
 
@@ -299,6 +312,7 @@ class GenericDevice implements Device, Debug {
 
   mutate: () => void = () => {
     this._opts.mutate.consoles.fn(this._consoles);
+    this._updatePaths();
   };
 
   write = {
@@ -410,7 +424,7 @@ class GenericDevice implements Device, Debug {
       .join(", ")}, `;
 
     for (const [, konsole] of this._consoles)
-      content += `${konsole.name}-media-names: ${konsole.mediaNames.join(", ")} `;
+      content += `${konsole.name}-media-names: ${konsole.mediaNames.keys().toArray().join(", ")} `;
 
     content += "}";
     return content;
@@ -439,6 +453,75 @@ class GenericDevice implements Device, Debug {
       .every((konsole) =>
         konsole.contentTargetSkipFlags.canProcessAllContentTargets(),
       );
+  };
+
+  private _updatePaths: () => void = () => {
+    for (const [, konsole] of this._consoles) {
+      const baseDirPath = path.join(DEVICES_DIR_PATH, this._name);
+
+      const diffsDirPath = path.join(baseDirPath, "diffs");
+      const listsDirPath = path.join(baseDirPath, "lists");
+      const failedDirPath = path.join(baseDirPath, "failed");
+
+      const mediaListsDirPath = path.join(listsDirPath, "media");
+      const mediaDiffsDirPath = path.join(diffsDirPath, "media");
+      const mediaFailedDirPath = path.join(failedDirPath, "media");
+
+      const extraMediaNames = konsole.selectedGamesMediaNames.difference(
+        konsole.mediaNames,
+      );
+
+      const consoleMediaContentTargetDirPaths =
+        this._paths.dirs["content-targets"].media.consoles[konsole.name];
+
+      const consoleMediaProjectListsFilePaths =
+        this._paths.files.project.lists.media.consoles[konsole.name];
+
+      const consoleMediaProjectDiffsFilePaths =
+        this._paths.files.project.diffs.media.consoles[konsole.name];
+
+      const consoleMediaProjectFailedFilePaths =
+        this._paths.files.project.failed.media.consoles[konsole.name];
+
+      for (const extraMediaName of extraMediaNames) {
+        this._paths.dirs.project.lists["content-targets"].media.names[
+          extraMediaName
+        ] = path.join(mediaListsDirPath, extraMediaName);
+        this._paths.dirs.project.diffs["content-targets"].media.names[
+          extraMediaName
+        ] = path.join(mediaDiffsDirPath, extraMediaName);
+        this._paths.dirs.project.failed["content-targets"].media.names[
+          extraMediaName
+        ] = path.join(mediaFailedDirPath, extraMediaName);
+
+        if (consoleMediaContentTargetDirPaths)
+          consoleMediaContentTargetDirPaths.names[extraMediaName] = path.join(
+            consoleMediaContentTargetDirPaths.base,
+            extraMediaName,
+          );
+
+        if (consoleMediaProjectListsFilePaths)
+          consoleMediaProjectListsFilePaths[extraMediaName] = path.join(
+            mediaListsDirPath,
+            extraMediaName,
+            `${konsole.name}.list.txt`,
+          );
+
+        if (consoleMediaProjectDiffsFilePaths)
+          consoleMediaProjectDiffsFilePaths[extraMediaName] = path.join(
+            mediaDiffsDirPath,
+            extraMediaName,
+            `${konsole.name}.diff.txt`,
+          );
+
+        if (consoleMediaProjectFailedFilePaths)
+          consoleMediaProjectFailedFilePaths[extraMediaName] = path.join(
+            mediaFailedDirPath,
+            extraMediaName,
+            `${konsole.name}.failed.txt`,
+          );
+      }
+    }
   };
 }
 

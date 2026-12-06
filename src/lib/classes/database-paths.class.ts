@@ -10,6 +10,20 @@ import ALL_MEDIA_NAMES from "../constants/media/all-media-names.constant.js";
 import type { ConsoleContent } from "../types/consoles/console-content.type.js";
 import type { MediaPaths } from "../types/media/media-paths.type.js";
 import { NINTENDO_WII_U } from "../constants/consoles/console-names.constants.js";
+import allExist, {
+  type AllExistError,
+  type AllExistFalseResult,
+} from "../helpers/extras/fs/all-exist.helper.js";
+import type { PathAccessItem } from "../interfaces/paths/path-access-item.interface.js";
+import { DIR, FILE } from "../constants/fs/fs-types.constants.js";
+import { READ } from "../constants/rights/rights.constants.js";
+import ALL_CONTENT_TARGET_NAMES from "../constants/content-targets/all-content-target-names.constant.js";
+
+export type ValidateMethodError = AllExistError | AllExistFalseResult["error"];
+
+const fs = {
+  allExist,
+};
 
 class DatabasePaths {
   private _paths: IDatabasePaths;
@@ -33,6 +47,54 @@ class DatabasePaths {
     consoleName: ConsoleName,
   ): string {
     return this._paths.files["es-de-gamelists"].consoles[consoleName];
+  }
+
+  public async validate(): Promise<ValidateMethodError | undefined> {
+    const pathAccessItems: PathAccessItem[] = [];
+
+    for (const contentTargetName of ALL_CONTENT_TARGET_NAMES)
+      pathAccessItems.push({
+        path: this._paths.dirs[contentTargetName].base,
+        type: DIR,
+        rights: READ,
+      });
+
+    for (const path of Object.values(this._paths.dirs.roms.consoles))
+      pathAccessItems.push({
+        path,
+        type: DIR,
+        rights: READ,
+      });
+
+    for (const mediaPaths of Object.values(this._paths.dirs.media.consoles))
+      for (const path of Object.values(mediaPaths))
+        pathAccessItems.push({
+          path,
+          type: DIR,
+          rights: READ,
+        });
+
+    for (const path of Object.values(
+      this._paths.dirs["es-de-gamelists"].consoles,
+    ))
+      pathAccessItems.push({
+        path,
+        type: DIR,
+        rights: READ,
+      });
+
+    for (const path of Object.values(
+      this._paths.files["es-de-gamelists"].consoles,
+    ))
+      pathAccessItems.push({
+        path,
+        type: FILE,
+        rights: READ,
+      });
+
+    const [allExistResult, allExistError] = await fs.allExist(pathAccessItems);
+    if (allExistError) return allExistError;
+    if (!allExistResult.allExist) return allExistResult.error;
   }
 
   private _initDatabasePaths(): IDatabasePaths {

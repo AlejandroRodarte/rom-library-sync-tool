@@ -16,7 +16,7 @@ const buildWriteMediaNameDiffOperations = (
     if (!projectConsoleMediaListFilePaths || !projectConsoleMediaDiffFilePaths)
       continue;
 
-    for (const mediaName of konsole.mediaNames) {
+    for (const mediaName of konsole.selectedGamesMediaNames) {
       if (!konsole.contentTargetSkipFlags.canProcessMediaName(mediaName))
         continue;
 

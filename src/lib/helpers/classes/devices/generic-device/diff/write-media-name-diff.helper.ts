@@ -68,10 +68,14 @@ const writeMediaNameDiff = async (op: WriteMediaNameDiffOperation) => {
   let addMediaCounter = 0;
   let deleteMediaCounter = 0;
 
-  for (const basenameToAdd of sets.add) {
-    const mediaEntries = op.console.games.all
-      .get(basenameToAdd)
-      ?.getMediaEntries(op.media.name);
+  for (const gameNameToAdd of sets.add) {
+    const game = op.console.games.all.get(gameNameToAdd);
+    if (!game) continue;
+
+    const hasMediaName = game.hasMediaName(op.media.name);
+    if (!hasMediaName) continue;
+
+    const mediaEntries = game.getMediaEntries(op.media.name);
     if (!mediaEntries) continue;
 
     for (const mediaEntry of mediaEntries) {
@@ -79,11 +83,11 @@ const writeMediaNameDiff = async (op: WriteMediaNameDiffOperation) => {
 
       switch (mediaEntry.type) {
         case FILE:
-          const mediaFilename = `${basenameToAdd}.${mediaEntry.file.type}`;
+          const mediaFilename = `${gameNameToAdd}.${mediaEntry.file.type}`;
           line = `${ADD_MEDIA}${DIFF_LINE_SEPARATOR}${FILE}${DIFF_LINE_SEPARATOR}${mediaFilename}`;
           break;
         case DIR:
-          line = `${ADD_MEDIA}${DIFF_LINE_SEPARATOR}${DIR}${DIFF_LINE_SEPARATOR}${basenameToAdd}`;
+          line = `${ADD_MEDIA}${DIFF_LINE_SEPARATOR}${DIR}${DIFF_LINE_SEPARATOR}${gameNameToAdd}`;
           break;
       }
 
@@ -92,9 +96,9 @@ const writeMediaNameDiff = async (op: WriteMediaNameDiffOperation) => {
     }
   }
 
-  for (const basenameToDelete of sets.delete) {
+  for (const gameNameToDelete of sets.delete) {
     const mediaEntries = op.console.games.all
-      .get(basenameToDelete)
+      .get(gameNameToDelete)
       ?.getMediaEntries(op.media.name);
     if (!mediaEntries) continue;
 
@@ -103,11 +107,11 @@ const writeMediaNameDiff = async (op: WriteMediaNameDiffOperation) => {
 
       switch (mediaEntry.type) {
         case FILE:
-          const mediaFilename = `${basenameToDelete}.${mediaEntry.file.type}`;
+          const mediaFilename = `${gameNameToDelete}.${mediaEntry.file.type}`;
           line = `${DELETE_MEDIA}${DIFF_LINE_SEPARATOR}${FILE}${DIFF_LINE_SEPARATOR}${mediaFilename}`;
           break;
         case DIR:
-          line = `${DELETE_MEDIA}${DIFF_LINE_SEPARATOR}${DIR}${DIFF_LINE_SEPARATOR}${basenameToDelete}`;
+          line = `${DELETE_MEDIA}${DIFF_LINE_SEPARATOR}${DIR}${DIFF_LINE_SEPARATOR}${gameNameToDelete}`;
       }
 
       lines.push(line);

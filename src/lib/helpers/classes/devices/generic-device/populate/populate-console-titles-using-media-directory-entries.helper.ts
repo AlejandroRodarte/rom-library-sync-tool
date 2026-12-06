@@ -1,5 +1,6 @@
 import Game from "../../../../../classes/entities/game.class.js";
 import { DIR, FILE } from "../../../../../constants/fs/fs-types.constants.js";
+import ALL_MEDIA_NAMES from "../../../../../constants/media/all-media-names.constant.js";
 import { READ } from "../../../../../constants/rights/rights.constants.js";
 import databasePaths from "../../../../../objects/database-paths.object.js";
 import type { Consoles } from "../../../../../types/consoles/consoles.type.js";
@@ -17,7 +18,7 @@ const populateConsoleTitlesUsingMediaDirectoryEntries = async (
   consoles: Consoles,
 ): Promise<void> => {
   for (const [, konsole] of consoles) {
-    for (const mediaName of konsole.mediaNames) {
+    for (const mediaName of ALL_MEDIA_NAMES) {
       const dbPath = databasePaths.getConsoleMediaNamesDatabaseDirPath(
         konsole.name,
         mediaName,

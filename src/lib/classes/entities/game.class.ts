@@ -64,6 +64,10 @@ class Game {
     };
   }
 
+  public get mediaNames(): ReadonlySet<MediaName> {
+    return this._mediaNames;
+  }
+
   public addRom(rom: Rom): void {
     const romExists = this._roms.has(rom.filename);
 
@@ -83,6 +87,14 @@ class Game {
     const entries = this._media.get(mediaName);
     if (entries) entries.push(entry);
     else this._media.set(mediaName, [entry]);
+  }
+
+  public addMediaName(mediaName: MediaName): void {
+    this._mediaNames.add(mediaName);
+  }
+
+  public hasMediaName(mediaName: MediaName): boolean {
+    return this._mediaNames.has(mediaName);
   }
 
   public addEsDeGamelistItem(
