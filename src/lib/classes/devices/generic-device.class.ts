@@ -65,6 +65,7 @@ import SftpClient from "../sftp/sftp-client.class.js";
 import ls from "../../helpers/extras/fs/ls.helper.js";
 import type { ReaddirError } from "../../helpers/wrappers/modules/fs/readdir.helper.js";
 import type { MediaName } from "../../types/media/media-name.type.js";
+import isConsoleName from "../../helpers/typescript/guards/is-console-name.helper.js";
 
 const fsExtras = {
   writeDuplicateRomsFile,
@@ -403,6 +404,8 @@ class GenericDevice implements Device, Debug {
       }
 
       if (this._contentTargetSkipFlags.canProcessMedia()) {
+        this._updateConsoleMediaNamesAndPathsFromProjectDiffMediaNameFileEntries();
+
         const pathsValidationError = await syncMedia(
           this._paths,
           this._consoles,
@@ -479,6 +482,57 @@ class GenericDevice implements Device, Debug {
         this._updateConsoleProjectMediaFilepathsWithExtraMediaNamesSet(
           konsole.name,
           extraMediaNames,
+        );
+      }
+    };
+
+  private _updateConsoleMediaNamesAndPathsFromProjectDiffMediaNameFileEntries: () => Promise<unknown> =
+    async () => {
+      const deviceMediaNames = this._consoles
+        .values()
+        .reduce<Set<MediaName>>((pv, cv) => {
+          const consoleMediaNames = cv.mediaNames;
+          for (const consoleMediaName of consoleMediaNames)
+            pv.add(consoleMediaName);
+          return pv;
+        }, new Set());
+
+      for (const mediaName of deviceMediaNames) {
+        const mediaNameDiffDirpath =
+          this._paths.dirs.project.diffs["content-targets"].media.names[
+            mediaName
+          ];
+        if (!mediaNameDiffDirpath) continue;
+
+        const [mediaNameDiffDirEntries, mediaNameDiffReaddirError] =
+          await fsExtras.ls(mediaNameDiffDirpath);
+        if (mediaNameDiffReaddirError) return mediaNameDiffReaddirError;
+
+        for (const entry of mediaNameDiffDirEntries) {
+          if (!entry.is.file) continue;
+          if (!entry.name.includes(".diff.txt")) continue;
+
+          const [consoleName] = entry.name.split(".");
+          if (!consoleName || !isConsoleName(consoleName)) continue;
+
+          const konsole = this._consoles.get(consoleName);
+          if (!konsole) continue;
+
+          konsole.addMediaName(mediaName);
+        }
+      }
+
+      for (const [, konsole] of this._consoles) {
+        this._updateConsoleContentTargetMediaDirpathsWithExtraMediaNamesSet(
+          konsole.name,
+          konsole.mediaNames,
+        );
+        this._updateProjectMediaDirpathsWithExtraMediaNamesSet(
+          konsole.mediaNames,
+        );
+        this._updateConsoleProjectMediaFilepathsWithExtraMediaNamesSet(
+          konsole.name,
+          konsole.mediaNames,
         );
       }
     };

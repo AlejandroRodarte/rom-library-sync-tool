@@ -185,6 +185,10 @@ class Console {
     else if (titleGame) this._games.set(titleGame.name, titleGame);
   }
 
+  public addMediaName(mediaName: MediaName): void {
+    this._mediaNames.add(mediaName);
+  }
+
   public getTitle(titleName: string): Title | undefined {
     return this._titles.get(titleName);
   }
