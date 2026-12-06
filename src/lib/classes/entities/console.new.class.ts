@@ -54,17 +54,6 @@ class Console {
     return this._mediaNames;
   }
 
-  public get selectedGamesMediaNames(): ReadonlySet<MediaName> {
-    const masterSet: Set<MediaName> = new Set();
-
-    for (const [, title] of this._titles)
-      for (const [, selectedGame] of title.selectedGames)
-        for (const mediaName of selectedGame.mediaNames)
-          masterSet.add(mediaName);
-
-    return masterSet;
-  }
-
   public get contentTargetSkipFlags(): ConsoleContentTargetsSkipFlags {
     return this._contentTargetSkipFlags;
   }
@@ -212,6 +201,7 @@ class Console {
     this._populateScrappedTitles();
     this._populateSelectedTitles();
     this._populateSelectedGames();
+    this._updateMediaNamesUsingAllSelectedGames();
   }
 
   private _populateScrappedTitles(): void {
@@ -240,6 +230,13 @@ class Console {
       for (const [, selectedTitle] of selectedTitles)
         for (const [, selectedGame] of selectedTitle.selectedGames)
           this._selectedGames.set(selectedGame.name, selectedGame);
+  }
+
+  private _updateMediaNamesUsingAllSelectedGames(): void {
+    for (const [, title] of this._titles)
+      for (const [, selectedGame] of title.selectedGames)
+        for (const mediaName of selectedGame.mediaNames)
+          this._mediaNames.add(mediaName);
   }
 }
 

@@ -318,7 +318,7 @@ class GenericDevice implements Device, Debug {
 
   mutate: () => void = () => {
     this._opts.mutate.consoles.fn(this._consoles);
-    this._updateConsolePathsWithSelectedGamesMediaNamesSet();
+    this._updateConsolePathsUsingMediaNames();
   };
 
   write = {
@@ -467,24 +467,13 @@ class GenericDevice implements Device, Debug {
       );
   };
 
-  private _updateConsolePathsWithSelectedGamesMediaNamesSet: () => void =
-    () => {
-      for (const [, konsole] of this._consoles) {
-        const extraMediaNames = konsole.selectedGamesMediaNames.difference(
-          konsole.mediaNames,
-        );
-
-        this._updateConsoleContentTargetMediaDirpathsWithExtraMediaNamesSet(
-          konsole.name,
-          extraMediaNames,
-        );
-        this._updateProjectMediaDirpathsWithExtraMediaNamesSet(extraMediaNames);
-        this._updateConsoleProjectMediaFilepathsWithExtraMediaNamesSet(
-          konsole.name,
-          extraMediaNames,
-        );
-      }
-    };
+  private _updateConsolePathsUsingMediaNames: () => void = () => {
+    for (const [, konsole] of this._consoles) {
+      this._updateConsoleContentTargetMediaDirpathsUsingMediaNames(konsole);
+      this._updateProjectMediaDirpathsUsingMediaNames(konsole.mediaNames);
+      this._updateConsoleProjectMediaFilepathsUsingMediaNames(konsole);
+    }
+  };
 
   private _updateConsoleMediaNamesAndPathsFromProjectDiffMediaNameFileEntries: () => Promise<unknown> =
     async () => {
@@ -522,24 +511,12 @@ class GenericDevice implements Device, Debug {
         }
       }
 
-      for (const [, konsole] of this._consoles) {
-        this._updateConsoleContentTargetMediaDirpathsWithExtraMediaNamesSet(
-          konsole.name,
-          konsole.mediaNames,
-        );
-        this._updateProjectMediaDirpathsWithExtraMediaNamesSet(
-          konsole.mediaNames,
-        );
-        this._updateConsoleProjectMediaFilepathsWithExtraMediaNamesSet(
-          konsole.name,
-          konsole.mediaNames,
-        );
-      }
+      this._updateConsolePathsUsingMediaNames();
     };
 
-  private _updateProjectMediaDirpathsWithExtraMediaNamesSet: (
-    extraMediaNames: ReadonlySet<MediaName>,
-  ) => void = (extraMediaNames) => {
+  private _updateProjectMediaDirpathsUsingMediaNames: (
+    mediaNames: ReadonlySet<MediaName>,
+  ) => void = (mediaNames) => {
     const mediaLists = this._paths.dirs.project.lists["content-targets"].media;
     const mediaDiffs = this._paths.dirs.project.diffs["content-targets"].media;
     const mediaFailed =
@@ -555,10 +532,9 @@ class GenericDevice implements Device, Debug {
       Object.keys(mediaFailed.names as MediaName[]),
     );
 
-    const listsMediaNamesToAdd = extraMediaNames.difference(mediaNamesListsSet);
-    const diffsMediaNamesToAdd = extraMediaNames.difference(mediaNamesDiffsSet);
-    const failedMediaNamesToAdd =
-      extraMediaNames.difference(mediaNamesFailedSet);
+    const listsMediaNamesToAdd = mediaNames.difference(mediaNamesListsSet);
+    const diffsMediaNamesToAdd = mediaNames.difference(mediaNamesDiffsSet);
+    const failedMediaNamesToAdd = mediaNames.difference(mediaNamesFailedSet);
 
     for (const mediaName of listsMediaNamesToAdd)
       mediaLists.names[mediaName] = path.join(mediaLists.base, mediaName);
@@ -568,10 +544,9 @@ class GenericDevice implements Device, Debug {
       mediaFailed.names[mediaName] = path.join(mediaFailed.base, mediaName);
   };
 
-  private _updateConsoleProjectMediaFilepathsWithExtraMediaNamesSet: (
-    consoleName: ConsoleName,
-    extraMediaNames: ReadonlySet<MediaName>,
-  ) => void = (consoleName, extraMediaNames) => {
+  private _updateConsoleProjectMediaFilepathsUsingMediaNames: (
+    konsole: Console,
+  ) => void = (konsole) => {
     const mediaListsDirPath =
       this._paths.dirs.project.lists["content-targets"].media.base;
     const mediaDiffsDirPath =
@@ -580,46 +555,45 @@ class GenericDevice implements Device, Debug {
       this._paths.dirs.project.failed["content-targets"].media.base;
 
     const consoleMediaProjectListsFilePaths =
-      this._paths.files.project.lists.media.consoles[consoleName];
+      this._paths.files.project.lists.media.consoles[konsole.name];
 
     const consoleMediaProjectDiffsFilePaths =
-      this._paths.files.project.diffs.media.consoles[consoleName];
+      this._paths.files.project.diffs.media.consoles[konsole.name];
 
     const consoleMediaProjectFailedFilePaths =
-      this._paths.files.project.failed.media.consoles[consoleName];
+      this._paths.files.project.failed.media.consoles[konsole.name];
 
-    for (const extraMediaName of extraMediaNames) {
+    for (const extraMediaName of konsole.mediaNames) {
       if (consoleMediaProjectListsFilePaths)
         consoleMediaProjectListsFilePaths[extraMediaName] = path.join(
           mediaListsDirPath,
           extraMediaName,
-          `${consoleName}.list.txt`,
+          `${konsole.name}.list.txt`,
         );
 
       if (consoleMediaProjectDiffsFilePaths)
         consoleMediaProjectDiffsFilePaths[extraMediaName] = path.join(
           mediaDiffsDirPath,
           extraMediaName,
-          `${consoleName}.diff.txt`,
+          `${konsole.name}.diff.txt`,
         );
 
       if (consoleMediaProjectFailedFilePaths)
         consoleMediaProjectFailedFilePaths[extraMediaName] = path.join(
           mediaFailedDirPath,
           extraMediaName,
-          `${consoleName}.failed.txt`,
+          `${konsole.name}.failed.txt`,
         );
     }
   };
 
-  private _updateConsoleContentTargetMediaDirpathsWithExtraMediaNamesSet: (
-    consoleName: ConsoleName,
-    extraMediaNames: ReadonlySet<MediaName>,
-  ) => void = (consoleName, extraMediaNames) => {
+  private _updateConsoleContentTargetMediaDirpathsUsingMediaNames: (
+    konsole: Console,
+  ) => void = (konsole) => {
     const consoleMediaContentTargetDirPaths =
-      this._paths.dirs["content-targets"].media.consoles[consoleName];
+      this._paths.dirs["content-targets"].media.consoles[konsole.name];
 
-    for (const extraMediaName of extraMediaNames)
+    for (const extraMediaName of konsole.mediaNames)
       if (consoleMediaContentTargetDirPaths)
         consoleMediaContentTargetDirPaths.names[extraMediaName] = path.join(
           consoleMediaContentTargetDirPaths.base,
