@@ -62,9 +62,9 @@ import FileIOExtras from "../file-io/file-io-extras.class.js";
 import Fs from "../file-io/fs.class.js";
 import Sftp from "../file-io/sftp.class.js";
 import SftpClient from "../sftp/sftp-client.class.js";
-import { DEVICES_DIR_PATH } from "../../constants/paths.constants.js";
 import ls from "../../helpers/extras/fs/ls.helper.js";
 import type { ReaddirError } from "../../helpers/wrappers/modules/fs/readdir.helper.js";
+import type { MediaName } from "../../types/media/media-name.type.js";
 
 const fsExtras = {
   writeDuplicateRomsFile,
@@ -317,7 +317,7 @@ class GenericDevice implements Device, Debug {
 
   mutate: () => void = () => {
     this._opts.mutate.consoles.fn(this._consoles);
-    this._updatePaths();
+    this._updateConsolePathsWithSelectedGamesMediaNamesSet();
   };
 
   write = {
@@ -464,73 +464,113 @@ class GenericDevice implements Device, Debug {
       );
   };
 
-  private _updatePaths: () => void = () => {
-    for (const [, konsole] of this._consoles) {
-      const baseDirPath = path.join(DEVICES_DIR_PATH, this._name);
+  private _updateConsolePathsWithSelectedGamesMediaNamesSet: () => void =
+    () => {
+      for (const [, konsole] of this._consoles) {
+        const extraMediaNames = konsole.selectedGamesMediaNames.difference(
+          konsole.mediaNames,
+        );
 
-      const diffsDirPath = path.join(baseDirPath, "diffs");
-      const listsDirPath = path.join(baseDirPath, "lists");
-      const failedDirPath = path.join(baseDirPath, "failed");
-
-      const mediaListsDirPath = path.join(listsDirPath, "media");
-      const mediaDiffsDirPath = path.join(diffsDirPath, "media");
-      const mediaFailedDirPath = path.join(failedDirPath, "media");
-
-      const extraMediaNames = konsole.selectedGamesMediaNames.difference(
-        konsole.mediaNames,
-      );
-
-      const consoleMediaContentTargetDirPaths =
-        this._paths.dirs["content-targets"].media.consoles[konsole.name];
-
-      const consoleMediaProjectListsFilePaths =
-        this._paths.files.project.lists.media.consoles[konsole.name];
-
-      const consoleMediaProjectDiffsFilePaths =
-        this._paths.files.project.diffs.media.consoles[konsole.name];
-
-      const consoleMediaProjectFailedFilePaths =
-        this._paths.files.project.failed.media.consoles[konsole.name];
-
-      for (const extraMediaName of extraMediaNames) {
-        this._paths.dirs.project.lists["content-targets"].media.names[
-          extraMediaName
-        ] = path.join(mediaListsDirPath, extraMediaName);
-        this._paths.dirs.project.diffs["content-targets"].media.names[
-          extraMediaName
-        ] = path.join(mediaDiffsDirPath, extraMediaName);
-        this._paths.dirs.project.failed["content-targets"].media.names[
-          extraMediaName
-        ] = path.join(mediaFailedDirPath, extraMediaName);
-
-        if (consoleMediaContentTargetDirPaths)
-          consoleMediaContentTargetDirPaths.names[extraMediaName] = path.join(
-            consoleMediaContentTargetDirPaths.base,
-            extraMediaName,
-          );
-
-        if (consoleMediaProjectListsFilePaths)
-          consoleMediaProjectListsFilePaths[extraMediaName] = path.join(
-            mediaListsDirPath,
-            extraMediaName,
-            `${konsole.name}.list.txt`,
-          );
-
-        if (consoleMediaProjectDiffsFilePaths)
-          consoleMediaProjectDiffsFilePaths[extraMediaName] = path.join(
-            mediaDiffsDirPath,
-            extraMediaName,
-            `${konsole.name}.diff.txt`,
-          );
-
-        if (consoleMediaProjectFailedFilePaths)
-          consoleMediaProjectFailedFilePaths[extraMediaName] = path.join(
-            mediaFailedDirPath,
-            extraMediaName,
-            `${konsole.name}.failed.txt`,
-          );
+        this._updateConsoleContentTargetMediaDirpathsWithExtraMediaNamesSet(
+          konsole.name,
+          extraMediaNames,
+        );
+        this._updateProjectMediaDirpathsWithExtraMediaNamesSet(extraMediaNames);
+        this._updateConsoleProjectMediaFilepathsWithExtraMediaNamesSet(
+          konsole.name,
+          extraMediaNames,
+        );
       }
+    };
+
+  private _updateProjectMediaDirpathsWithExtraMediaNamesSet: (
+    extraMediaNames: ReadonlySet<MediaName>,
+  ) => void = (extraMediaNames) => {
+    const mediaLists = this._paths.dirs.project.lists["content-targets"].media;
+    const mediaDiffs = this._paths.dirs.project.diffs["content-targets"].media;
+    const mediaFailed =
+      this._paths.dirs.project.failed["content-targets"].media;
+
+    const mediaNamesListsSet = new Set(
+      Object.keys(mediaLists.names as MediaName[]),
+    );
+    const mediaNamesDiffsSet = new Set(
+      Object.keys(mediaDiffs.names as MediaName[]),
+    );
+    const mediaNamesFailedSet = new Set(
+      Object.keys(mediaFailed.names as MediaName[]),
+    );
+
+    const listsMediaNamesToAdd = extraMediaNames.difference(mediaNamesListsSet);
+    const diffsMediaNamesToAdd = extraMediaNames.difference(mediaNamesDiffsSet);
+    const failedMediaNamesToAdd =
+      extraMediaNames.difference(mediaNamesFailedSet);
+
+    for (const mediaName of listsMediaNamesToAdd)
+      mediaLists.names[mediaName] = path.join(mediaLists.base, mediaName);
+    for (const mediaName of diffsMediaNamesToAdd)
+      mediaDiffs.names[mediaName] = path.join(mediaDiffs.base, mediaName);
+    for (const mediaName of failedMediaNamesToAdd)
+      mediaFailed.names[mediaName] = path.join(mediaFailed.base, mediaName);
+  };
+
+  private _updateConsoleProjectMediaFilepathsWithExtraMediaNamesSet: (
+    consoleName: ConsoleName,
+    extraMediaNames: ReadonlySet<MediaName>,
+  ) => void = (consoleName, extraMediaNames) => {
+    const mediaListsDirPath =
+      this._paths.dirs.project.lists["content-targets"].media.base;
+    const mediaDiffsDirPath =
+      this._paths.dirs.project.diffs["content-targets"].media.base;
+    const mediaFailedDirPath =
+      this._paths.dirs.project.failed["content-targets"].media.base;
+
+    const consoleMediaProjectListsFilePaths =
+      this._paths.files.project.lists.media.consoles[consoleName];
+
+    const consoleMediaProjectDiffsFilePaths =
+      this._paths.files.project.diffs.media.consoles[consoleName];
+
+    const consoleMediaProjectFailedFilePaths =
+      this._paths.files.project.failed.media.consoles[consoleName];
+
+    for (const extraMediaName of extraMediaNames) {
+      if (consoleMediaProjectListsFilePaths)
+        consoleMediaProjectListsFilePaths[extraMediaName] = path.join(
+          mediaListsDirPath,
+          extraMediaName,
+          `${consoleName}.list.txt`,
+        );
+
+      if (consoleMediaProjectDiffsFilePaths)
+        consoleMediaProjectDiffsFilePaths[extraMediaName] = path.join(
+          mediaDiffsDirPath,
+          extraMediaName,
+          `${consoleName}.diff.txt`,
+        );
+
+      if (consoleMediaProjectFailedFilePaths)
+        consoleMediaProjectFailedFilePaths[extraMediaName] = path.join(
+          mediaFailedDirPath,
+          extraMediaName,
+          `${consoleName}.failed.txt`,
+        );
     }
+  };
+
+  private _updateConsoleContentTargetMediaDirpathsWithExtraMediaNamesSet: (
+    consoleName: ConsoleName,
+    extraMediaNames: ReadonlySet<MediaName>,
+  ) => void = (consoleName, extraMediaNames) => {
+    const consoleMediaContentTargetDirPaths =
+      this._paths.dirs["content-targets"].media.consoles[consoleName];
+
+    for (const extraMediaName of extraMediaNames)
+      if (consoleMediaContentTargetDirPaths)
+        consoleMediaContentTargetDirPaths.names[extraMediaName] = path.join(
+          consoleMediaContentTargetDirPaths.base,
+          extraMediaName,
+        );
   };
 
   private _clearProjectDiffDirs: () => Promise<
