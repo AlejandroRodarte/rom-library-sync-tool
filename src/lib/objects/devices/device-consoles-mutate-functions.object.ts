@@ -1,4 +1,4 @@
-import type Title from "../../classes/entities/title.new.class.js";
+import type Title from "../../classes/entities/title.class.js";
 import {
   NINTENDO_GAMEBOY_ADVANCE,
   NINTENDO_GAMECUBE,

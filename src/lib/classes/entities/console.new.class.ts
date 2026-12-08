@@ -3,7 +3,7 @@ import type { MediaName } from "../../types/media/media-name.type.js";
 import ConsoleContentTargetsSkipFlags from "./console-content-targets-skip-flags.class.js";
 import type Rom from "./rom.class.js";
 import Game from "./game.class.js";
-import Title from "./title.new.class.js";
+import Title from "./title.class.js";
 import type { EsDeGamelistItemType } from "../../types/es-de-gamelists/es-de-gamelist-item-type.type.js";
 import type { EsDeGamelistItem } from "../../types/es-de-gamelists/es-de-gamelist-item.type.js";
 

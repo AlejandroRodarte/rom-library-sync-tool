@@ -1,4 +1,4 @@
-import type Title from "../../../classes/entities/title.new.class.js";
+import type Title from "../../../classes/entities/title.class.js";
 import { BIOS_TITLE_SEGMENT } from "../../../constants/titles/title-name-segments.constnats.js";
 import bannedGameLabelsPriorityList from "../../../objects/helpers/mutate/titles/filters/filter-title-using-default-strategy/banned-game-labels-priority-list.object.js";
 import gameCountriesPriorityList from "../../../objects/helpers/mutate/titles/filters/filter-title-using-default-strategy/game-countries-priority-list.object.js";

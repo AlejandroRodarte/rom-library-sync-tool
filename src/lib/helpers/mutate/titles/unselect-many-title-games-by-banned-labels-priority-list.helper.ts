@@ -1,4 +1,4 @@
-import type Title from "../../../classes/entities/title.new.class.js";
+import type Title from "../../../classes/entities/title.class.js";
 
 const unselectManyTitleGamesByBannedLabelsPriorityList = (
   title: Title,

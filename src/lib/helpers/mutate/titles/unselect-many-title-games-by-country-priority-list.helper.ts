@@ -1,4 +1,4 @@
-import type Title from "../../../classes/entities/title.new.class.js";
+import type Title from "../../../classes/entities/title.class.js";
 import { VIRTUAL_CONSOLE_LABEL_SEGMENT } from "../../../constants/games/game-label-segments.constants.js";
 import UNRELEASED_ROM_LABEL_SEGMENTS from "../../../constants/games/unreleased-game-label-segments.constant.js";
 import type { GameCountry } from "../../../types/games/game-country.type.js";

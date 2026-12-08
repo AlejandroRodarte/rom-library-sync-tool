@@ -53,7 +53,7 @@ import type { Consoles } from "../../types/consoles/consoles.type.js";
 import type { DeepPartial } from "../../types/deep-partial.type.js";
 import type { TitleNameBuildStrategy } from "../../types/titles/title-name-build-strategy.type.js";
 import type { ValidateMethodError as ValidateDatabasePathsMethodError } from "../database-paths.class.js";
-import Console from "../entities/console.new.class.js";
+import Console from "../entities/console.class.js";
 import DeviceContentTargetsSkipFlags from "../entities/device-content-targets-skip-flags.class.js";
 import AppValidationError from "../errors/app-validation-error.class.js";
 import FileIOExistsError from "../errors/file-io-exists-error.class.js";
