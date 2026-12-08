@@ -250,16 +250,12 @@ const buildEnvironment = (): Environment => {
           diffConsoleMediaNames;
 
     /**
-     * device.data["<device-name>"].consoles.media.modes.sync
+     * no console-to-media-names dictionary for "sync" mode; it will directly inherit
+     * from "diff" mode. "diff" mode console-to-media-names dictionary is not enforced,
+     * but just a "baseline" list of media names you want to always sync for a console; media names
+     * outside of the "baseline" can be added for specific titles and games
      **/
-    const rawSyncConsolesMediaNames = deviceData.consoles.media.modes.sync;
-    const [syncConsolesMediaNames, buildSyncConsolesMediaNamesValidationError] =
-      buildConsolesMediaNamesFromRawValue(
-        rawSyncConsolesMediaNames,
-        diffConsolesMediaNames,
-      );
-    if (buildSyncConsolesMediaNamesValidationError)
-      throw buildSyncConsolesMediaNamesValidationError;
+    const syncConsolesMediaNames = diffConsolesMediaNames;
 
     for (const [
       syncConsoleName,

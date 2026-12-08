@@ -49,7 +49,6 @@ export interface JsonRawEnvironment {
             list: RawConsolesMediaNames;
             modes: {
               diff: RawConsolesMediaNames;
-              sync: RawConsolesMediaNames;
             };
           };
         };
