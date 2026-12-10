@@ -3,7 +3,7 @@ import {
   NINTENDO_GAMEBOY_ADVANCE,
   NINTENDO_GAMECUBE,
   NINTENDO_WII,
-  PLAYSTATION_PORTABLE,
+  SONY_PLAYSTATION_PORTABLE,
 } from "../../constants/consoles/console-names.constants.js";
 import mutateConsolesUsingDefaultStrategy from "../../helpers/mutate/consoles/mutate-consoles-using-default-strategy.helper.js";
 import mutateTitleUsingDefaultStrategy from "../../helpers/mutate/titles/mutate-title-using-default-strategy.helper.js";
@@ -66,7 +66,7 @@ const deviceConsolesMutateFunctions: {
             ]),
           );
           break;
-        case PLAYSTATION_PORTABLE:
+        case SONY_PLAYSTATION_PORTABLE:
           mutateTitlesByName(
             konsole.titles,
             new Map([
