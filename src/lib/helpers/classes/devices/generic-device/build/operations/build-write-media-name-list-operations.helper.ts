@@ -17,9 +17,7 @@ const buildWriteMediaNameListOperations = (
     if (!deviceConsoleMediaDirPaths || !projectConsoleMediaFilePaths) continue;
 
     for (const mediaName of konsole.mediaNames) {
-      if (
-        !konsole.contentTargetSkipFlags.canProcessMediaName(mediaName)
-      )
+      if (!konsole.contentTargetSkipFlags.canProcessMediaName(mediaName))
         continue;
 
       const deviceConsoleMediaNameDir =
