@@ -318,6 +318,7 @@ class GenericDevice implements Device, Debug {
 
   mutate: () => void = () => {
     this._opts.mutate.consoles.fn(this._consoles);
+    for (const [, konsole] of this._consoles) konsole.update();
     this._updateConsolePathsUsingMediaNames();
   };
 

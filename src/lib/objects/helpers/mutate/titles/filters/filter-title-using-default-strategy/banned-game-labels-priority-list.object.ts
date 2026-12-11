@@ -2,6 +2,7 @@ const bannedGameLabelsPriorityList: string[] = [
   "Digital" /* 139 results */,
   "Evercade" /* 111 results */,
   "NP" /* 84 items */,
+  "Budget" /* 69 results */,
   "Sega Channel" /* 62 results */,
   "Byte-Off 2019" /* 61 results */,
   "Byte-Off 2020" /* 50 items */,

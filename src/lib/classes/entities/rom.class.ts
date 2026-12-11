@@ -38,6 +38,10 @@ class Rom {
     return this._fstype;
   }
 
+  public get filetype(): string {
+    return this._filetype;
+  }
+
   public get existsInFilesystem(): boolean {
     return this._existsInFilesystem;
   }

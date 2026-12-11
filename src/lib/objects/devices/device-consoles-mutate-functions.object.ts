@@ -6,7 +6,6 @@ import {
   SONY_PLAYSTATION_PORTABLE,
 } from "../../constants/consoles/console-names.constants.js";
 import mutateConsolesUsingDefaultStrategy from "../../helpers/mutate/consoles/mutate-consoles-using-default-strategy.helper.js";
-import mutateTitleUsingDefaultStrategy from "../../helpers/mutate/titles/mutate-title-using-default-strategy.helper.js";
 import mutateTitlesByName from "../../helpers/mutate/titles/mutate-titles-by-name.helper.js";
 import type { ConsolesMutateFn } from "../../types/consoles/consoles-mutate-fn.type.js";
 
@@ -22,10 +21,9 @@ const deviceConsolesMutateFunctions: {
 } = {
   "alejandro-g751jt": mutateConsolesUsingDefaultStrategy,
   "steam-deck-lcd-alejandro": (consoles) => {
-    for (const [, konsole] of consoles) {
-      for (const [, title] of konsole.titles)
-        mutateTitleUsingDefaultStrategy(title);
+    mutateConsolesUsingDefaultStrategy(consoles);
 
+    for (const [, konsole] of consoles)
       switch (konsole.name) {
         case NINTENDO_GAMEBOY_ADVANCE:
           mutateTitlesByName(
@@ -82,9 +80,6 @@ const deviceConsolesMutateFunctions: {
         default:
           break;
       }
-
-      konsole.update();
-    }
   },
   default: mutateConsolesUsingDefaultStrategy,
 };

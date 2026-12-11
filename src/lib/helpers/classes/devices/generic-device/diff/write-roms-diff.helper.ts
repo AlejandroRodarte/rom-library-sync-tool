@@ -44,7 +44,7 @@ const writeRomsDiff = async (
     .values()
     .reduce<string[]>((pv, cv) => {
       pv.push(
-        ...cv.roms
+        ...cv.selectedRoms
           .values()
           .filter((rom) => rom.existsInFilesystem)
           .map((rom) => rom.filename)

@@ -19,6 +19,7 @@ class Game {
   private _folderEsDeGamelistItems: Map<string, EsDeGamelistItem>;
 
   private _roms: Map<string, Rom>;
+  private _selectedRoms: Map<string, Rom>;
 
   constructor(name: string, mediaNames: Iterable<MediaName>) {
     this._name = name;
@@ -36,6 +37,7 @@ class Game {
     this._folderEsDeGamelistItems = new Map();
 
     this._roms = new Map();
+    this._selectedRoms = new Map();
   }
 
   public get name(): string {
@@ -44,6 +46,10 @@ class Game {
 
   public get roms(): ReadonlyMap<string, Rom> {
     return this._roms;
+  }
+
+  public get selectedRoms(): ReadonlyMap<string, Rom> {
+    return this._selectedRoms;
   }
 
   public get labels(): ReadonlySet<string> {
@@ -68,18 +74,20 @@ class Game {
     return this._mediaNames;
   }
 
-  public addRom(rom: Rom): void {
+  public addRom(rom: Rom, selected = true): void {
     const romExists = this._roms.has(rom.filename);
+    if (romExists) return;
 
-    if (!romExists) {
-      const { labels, languages } = buildGameLabelsAndLanguagesFromName(
-        rom.basename,
-      );
+    const { labels, languages } = buildGameLabelsAndLanguagesFromName(
+      rom.basename,
+    );
 
-      const sameLabels = labels.difference(this._labels).size === 0;
-      const sameLanguages = languages.difference(this._languages).size === 0;
+    const sameLabels = labels.difference(this._labels).size === 0;
+    const sameLanguages = languages.difference(this._languages).size === 0;
 
-      if (sameLabels && sameLanguages) this._roms.set(rom.filename, rom);
+    if (sameLabels && sameLanguages) {
+      this._roms.set(rom.filename, rom);
+      if (selected) this._selectedRoms.set(rom.filename, rom);
     }
   }
 
@@ -110,6 +118,10 @@ class Game {
     mediaName: MediaName,
   ): ReadonlyArray<MediaEntry> | undefined {
     return this._media.get(mediaName);
+  }
+
+  public unselectOneRom(romFilename: string): boolean {
+    return this._selectedRoms.delete(romFilename);
   }
 }
 

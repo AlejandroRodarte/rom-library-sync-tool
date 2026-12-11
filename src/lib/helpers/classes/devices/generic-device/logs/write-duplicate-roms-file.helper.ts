@@ -36,7 +36,7 @@ const writeDuplicateRomsFile = async (
         lines.push(`===== Title: ${titleName} =====`);
         for (const [, game] of title.selectedGames)
           lines.push(
-            ...game.roms
+            ...game.selectedRoms
               .values()
               .map((rom) => rom.filename)
               .toArray(),
