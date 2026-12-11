@@ -182,12 +182,12 @@ class GenericDevice implements Device, Debug {
 
     this._contentTargetSkipFlags = new DeviceContentTargetsSkipFlags();
 
-    if (!uniqueContentTargetNames.includes(ROMS))
-      this._contentTargetSkipFlags.skipRoms();
-    if (!uniqueContentTargetNames.includes(MEDIA))
-      this._contentTargetSkipFlags.skipMedia();
-    if (!uniqueContentTargetNames.includes(ES_DE_GAMELISTS))
-      this._contentTargetSkipFlags.skipEsDeGamelists();
+    if (uniqueContentTargetNames.includes(ROMS))
+      this._contentTargetSkipFlags.addSkipFlag(ROMS);
+    if (uniqueContentTargetNames.includes(MEDIA))
+      this._contentTargetSkipFlags.addSkipFlag(MEDIA);
+    if (uniqueContentTargetNames.includes(ES_DE_GAMELISTS))
+      this._contentTargetSkipFlags.addSkipFlag(ES_DE_GAMELISTS);
 
     logger.debug(this.debug());
   }
@@ -213,6 +213,10 @@ class GenericDevice implements Device, Debug {
     await this.write.lists();
     if (!syncedFileExists) return undefined;
 
+    if (!this._contentTargetSkipFlags.canProcessAllContentTargets())
+      return new AppValidationError(
+        `One or more content targets got skipped during the listing process. Cant't delete synced file until all declare content targets are listed properly.`,
+      );
     if (!this.canFullyProcessAllConsoles())
       return new AppValidationError(
         `Not all consoles for device ${this._name} were fully listed. Can't delete synced file until ALL are consoles are fully listed.`,
@@ -274,6 +278,10 @@ class GenericDevice implements Device, Debug {
 
     await this.write.sync();
 
+    if (!this._contentTargetSkipFlags.canProcessAllContentTargets())
+      return new AppValidationError(
+        `One or more content targets got skipped during the sync-ing process. Will NOT create "synced" file until ALL content targets declared for this device are synced properly.`,
+      );
     if (!this.canFullyProcessAllConsoles())
       return new AppValidationError(
         `Some consoles from device ${this._name} failed to sync their all of their content. Will NOT create "synced" file until ALL consoles have ALL their content synced.`,
@@ -301,7 +309,7 @@ class GenericDevice implements Device, Debug {
 
   populate: () => Promise<void> = async () => {
     if (
-      this._contentTargetSkipFlags.canProcessEsDeGamelists() ||
+      this._contentTargetSkipFlags.canProcess(ES_DE_GAMELISTS) ||
       this._titleNameBuildStrategy === ES_DE_GAMELIST_NAME
     )
       await populateConsoleTitlesUsingGamelistXmlNodes(
@@ -309,10 +317,10 @@ class GenericDevice implements Device, Debug {
         this._titleNameBuildStrategy,
       );
 
-    if (this._contentTargetSkipFlags.canProcessMedia())
+    if (this._contentTargetSkipFlags.canProcess(MEDIA))
       await populateConsoleTitlesUsingMediaDirectoryEntries(this._consoles);
 
-    if (this._contentTargetSkipFlags.canProcessRoms())
+    if (this._contentTargetSkipFlags.canProcess(ROMS))
       await populateConsoleTitlesUsingRomDirectoryEntries(
         this._consoles,
         this._titleNameBuildStrategy,
@@ -327,20 +335,20 @@ class GenericDevice implements Device, Debug {
 
   write = {
     lists: async (): Promise<void> => {
-      if (this._contentTargetSkipFlags.canProcessRoms()) {
+      if (this._contentTargetSkipFlags.canProcess(ROMS)) {
         const pathsValidationError = await writeRomsLists(
           this._paths,
           this._consoles,
           this._fileIOExtras,
         );
-        if (pathsValidationError) this._contentTargetSkipFlags.skipRoms();
+        if (pathsValidationError) this._contentTargetSkipFlags.skip(ROMS);
       }
 
-      if (this._contentTargetSkipFlags.canProcessMedia()) {
+      if (this._contentTargetSkipFlags.canProcess(MEDIA)) {
         const updateConsolePathsError =
           await this._updateConsoleMediaNamesAndPathsFromProjectDiffMediaNameFileEntries();
         if (updateConsolePathsError) {
-          this._contentTargetSkipFlags.skipMedia();
+          this._contentTargetSkipFlags.skip(MEDIA);
           return;
         }
 
@@ -349,17 +357,17 @@ class GenericDevice implements Device, Debug {
           this._consoles,
           this._fileIOExtras,
         );
-        if (pathsValidationError) this._contentTargetSkipFlags.skipMedia();
+        if (pathsValidationError) this._contentTargetSkipFlags.skip(MEDIA);
       }
 
-      if (this._contentTargetSkipFlags.canProcessEsDeGamelists()) {
+      if (this._contentTargetSkipFlags.canProcess(ES_DE_GAMELISTS)) {
         const pathsValidationError = await writeEsDeGamelistsLists(
           this._paths,
           this._consoles,
           this._fileIOExtras,
         );
         if (pathsValidationError)
-          this._contentTargetSkipFlags.skipEsDeGamelists();
+          this._contentTargetSkipFlags.skip(ES_DE_GAMELISTS);
       }
     },
     diffs: async (): Promise<void> => {
@@ -367,12 +375,12 @@ class GenericDevice implements Device, Debug {
       if (clearProjectDiffDirsError)
         this._contentTargetSkipFlags.skipAllContentTargets();
 
-      if (this._contentTargetSkipFlags.canProcessRoms()) {
+      if (this._contentTargetSkipFlags.canProcess(ROMS)) {
         const pathsValidationError = await writeRomsDiffs(
           this._paths,
           this._consoles,
         );
-        if (pathsValidationError) this._contentTargetSkipFlags.skipRoms();
+        if (pathsValidationError) this._contentTargetSkipFlags.skip(ROMS);
 
         const writeDuplicatesError = await fsExtras.writeDuplicateRomsFile(
           this._consoles,
@@ -387,38 +395,38 @@ class GenericDevice implements Device, Debug {
         if (writeScrappedError) logger.error(writeScrappedError.toString());
       }
 
-      if (this._contentTargetSkipFlags.canProcessMedia()) {
+      if (this._contentTargetSkipFlags.canProcess(MEDIA)) {
         const pathsValidationError = await writeMediaDiffs(
           this._paths,
           this._consoles,
         );
-        if (pathsValidationError) this._contentTargetSkipFlags.skipMedia();
+        if (pathsValidationError) this._contentTargetSkipFlags.skip(MEDIA);
       }
 
-      if (this._contentTargetSkipFlags.canProcessEsDeGamelists()) {
+      if (this._contentTargetSkipFlags.canProcess(ES_DE_GAMELISTS)) {
         const pathsValidationError = await writeEsDeGamelistsDiffs(
           this._paths,
           this._consoles,
         );
         if (pathsValidationError)
-          this._contentTargetSkipFlags.skipEsDeGamelists();
+          this._contentTargetSkipFlags.skip(ES_DE_GAMELISTS);
       }
     },
     sync: async (): Promise<void> => {
-      if (this._contentTargetSkipFlags.canProcessRoms()) {
+      if (this._contentTargetSkipFlags.canProcess(ROMS)) {
         const pathsValidationError = await syncRoms(
           this._paths,
           this._consoles,
           this._fileIOExtras,
         );
-        if (pathsValidationError) this._contentTargetSkipFlags.skipRoms();
+        if (pathsValidationError) this._contentTargetSkipFlags.skip(ROMS);
       }
 
-      if (this._contentTargetSkipFlags.canProcessMedia()) {
+      if (this._contentTargetSkipFlags.canProcess(MEDIA)) {
         const updateConsolePathsError =
           await this._updateConsoleMediaNamesAndPathsFromProjectDiffMediaNameFileEntries();
         if (updateConsolePathsError) {
-          this._contentTargetSkipFlags.skipMedia();
+          this._contentTargetSkipFlags.skip(MEDIA);
           return;
         }
 
@@ -427,17 +435,17 @@ class GenericDevice implements Device, Debug {
           this._consoles,
           this._fileIOExtras,
         );
-        if (pathsValidationError) this._contentTargetSkipFlags.skipMedia();
+        if (pathsValidationError) this._contentTargetSkipFlags.skip(MEDIA);
       }
 
-      if (this._contentTargetSkipFlags.canProcessEsDeGamelists()) {
+      if (this._contentTargetSkipFlags.canProcess(ES_DE_GAMELISTS)) {
         const pathsValidationError = await syncEsDeGamelists(
           this._paths,
           this._consoles,
           this._fileIOExtras,
         );
         if (pathsValidationError)
-          this._contentTargetSkipFlags.skipEsDeGamelists();
+          this._contentTargetSkipFlags.skip(ES_DE_GAMELISTS);
       }
     },
   };

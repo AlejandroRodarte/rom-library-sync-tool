@@ -1,50 +1,49 @@
+import type { ContentTargetName } from "../../types/content-targets/content-target-name.type.js";
+
 class DeviceContentTargetsSkipFlags {
   private _global: boolean;
-  private _roms: boolean;
-  private _media: boolean;
-  private _esDeGamelists: boolean;
+  private _skipFlags: Map<ContentTargetName, boolean>;
 
   public constructor() {
     this._global = false;
-    this._roms = false;
-    this._media = false;
-    this._esDeGamelists = false;
+    this._skipFlags = new Map();
+  }
+
+  public get skipFlags(): ReadonlyMap<ContentTargetName, boolean> {
+    return this._skipFlags;
+  }
+
+  public addSkipFlag(contentTargetName: ContentTargetName): void {
+    const skipFlagExists = this._skipFlags.get(contentTargetName);
+    if (typeof skipFlagExists !== "undefined") return;
+    this._skipFlags.set(contentTargetName, false);
+  }
+
+  public skip(contentTargetName: ContentTargetName): void {
+    const skipFlagExists = this._skipFlags.has(contentTargetName);
+    if (skipFlagExists) this._skipFlags.set(contentTargetName, true);
   }
 
   public skipAllContentTargets(): void {
     this._global = true;
   }
 
-  public skipRoms(): void {
-    this._roms = true;
-  }
-
-  public skipMedia(): void {
-    this._media = true;
-  }
-
-  public skipEsDeGamelists(): void {
-    this._esDeGamelists = true;
-  }
-
-  public canProcessRoms(): boolean {
-    return !this._global && !this._roms;
-  }
-
-  public canProcessMedia(): boolean {
-    return !this._global && !this._media;
-  }
-
-  public canProcessEsDeGamelists(): boolean {
-    return !this._global && !this._esDeGamelists;
+  public canProcess(contentTargetName: ContentTargetName): boolean {
+    const flag = this._skipFlags.get(contentTargetName);
+    if (typeof flag === "undefined") return false;
+    return !this._global && !flag;
   }
 
   public canProcessAllContentTargets(): boolean {
-    return !this._global && !this._roms && !this._media && !this._esDeGamelists;
+    return (
+      !this._global && this._skipFlags.values().every((flag) => flag === false)
+    );
   }
 
   public isDeviceBanned(): boolean {
-    return this._global || (this._roms && this._media && this._esDeGamelists);
+    return (
+      this._global || this._skipFlags.values().some((flag) => flag === true)
+    );
   }
 }
 
