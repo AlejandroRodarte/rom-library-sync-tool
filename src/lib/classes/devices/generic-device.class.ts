@@ -337,6 +337,13 @@ class GenericDevice implements Device, Debug {
       }
 
       if (this._contentTargetSkipFlags.canProcessMedia()) {
+        const updateConsolePathsError =
+          await this._updateConsoleMediaNamesAndPathsFromProjectDiffMediaNameFileEntries();
+        if (updateConsolePathsError) {
+          this._contentTargetSkipFlags.skipMedia();
+          return;
+        }
+
         const pathsValidationError = await writeMediaLists(
           this._paths,
           this._consoles,
