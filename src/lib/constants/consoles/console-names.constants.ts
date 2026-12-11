@@ -20,3 +20,7 @@ export const BANDAI_WONDERSWAN = "wonderswan";
 export const BANDAI_WONDERSWAN_COLOR = "wonderswancolor";
 export const NINTENDO_GAME_AND_WATCH = "gameandwatch";
 export const NINTENDO_WII_U = "wiiu";
+export const MICROSOFT_MSX1 = "msx1";
+export const MICROSOFT_MSX2 = "msx2";
+export const COMMODORE_64 = "c64";
+export const MAME = "mame";
