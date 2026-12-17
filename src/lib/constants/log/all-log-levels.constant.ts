@@ -19,5 +19,7 @@ const ALL_LOG_LEVELS = [
   FATAL,
   OFF,
 ] as const;
+export const ALL_LOG_LEVELS_SET: ReadonlySet<(typeof ALL_LOG_LEVELS)[number]> =
+  new Set(ALL_LOG_LEVELS);
 
 export default ALL_LOG_LEVELS;

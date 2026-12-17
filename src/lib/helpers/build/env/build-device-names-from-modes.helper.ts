@@ -7,13 +7,16 @@ import {
   SYNC,
 } from "../../../constants/modes/mode-names.constants.js";
 import type { ModeName } from "../../../types/modes/mode-name.type.js";
-import buildIntersectedStringArray from "../build-intersected-string-array.helper.js";
 
 const deviceNamesFromModes = (
   mode: ModeName,
-  modeDeviceNames: { list: string[]; diff: string[]; sync: string[] },
-): string[] => {
-  let deviceNames: string[] = [];
+  modeDeviceNames: {
+    list: ReadonlySet<string>;
+    diff: ReadonlySet<string>;
+    sync: ReadonlySet<string>;
+  },
+): ReadonlySet<string> => {
+  let deviceNames: ReadonlySet<string>;
 
   switch (mode) {
     case LIST: {
@@ -29,23 +32,16 @@ const deviceNamesFromModes = (
       break;
     }
     case LIST_DIFF: {
-      deviceNames = buildIntersectedStringArray(
-        modeDeviceNames.list,
-        modeDeviceNames.diff,
-      );
+      deviceNames = modeDeviceNames.list.intersection(modeDeviceNames.diff);
       break;
     }
     case DIFF_SYNC: {
-      deviceNames = buildIntersectedStringArray(
-        modeDeviceNames.diff,
-        modeDeviceNames.sync,
-      );
+      deviceNames = modeDeviceNames.diff.intersection(modeDeviceNames.sync);
       break;
     }
     case LIST_DIFF_SYNC: {
-      deviceNames = buildIntersectedStringArray(
-        modeDeviceNames.list,
-        buildIntersectedStringArray(modeDeviceNames.diff, modeDeviceNames.sync),
+      deviceNames = modeDeviceNames.list.intersection(
+        modeDeviceNames.diff.intersection(modeDeviceNames.sync),
       );
       break;
     }

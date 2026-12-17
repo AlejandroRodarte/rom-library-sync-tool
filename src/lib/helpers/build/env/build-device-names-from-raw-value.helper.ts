@@ -5,9 +5,9 @@ import typeGuards from "../../typescript/guards/index.js";
 
 const buildDeviceNamesFromRawValue = (
   rawDeviceNames: string | string[],
-  validDeviceNames: string[],
-): [string[], undefined] | [undefined, AppValidationError] => {
-  const modeDeviceNames: string[] = [];
+  validDeviceNames: ReadonlySet<string>,
+): [ReadonlySet<string>, undefined] | [undefined, AppValidationError] => {
+  const modeDeviceNames = new Set<string>();
 
   if (typeof rawDeviceNames === "string") {
     if (!typeGuards.isAllOrNone(rawDeviceNames))
@@ -20,30 +20,33 @@ const buildDeviceNamesFromRawValue = (
 
     switch (rawDeviceNames) {
       case ALL:
-        modeDeviceNames.push(...[...validDeviceNames]);
+        for (const validDeviceName of validDeviceNames)
+          modeDeviceNames.add(validDeviceName);
         break;
       case NONE:
         break;
     }
   } else {
-    if (rawDeviceNames.length > validDeviceNames.length)
+    const rawDeviceNamesSet: ReadonlySet<string> = new Set(rawDeviceNames);
+    if (rawDeviceNamesSet.size > validDeviceNames.size)
       return [
         undefined,
         new AppValidationError(
-          `You listed ${rawDeviceNames.length} devices, when you only registered data for ${validDeviceNames.length} of them.`,
+          `You listed ${rawDeviceNamesSet.size} devices, when you only registered data for ${validDeviceNames.size} of them.`,
         ),
       ];
 
     for (const rawListDeviceName of rawDeviceNames)
-      if (!validDeviceNames.includes(rawListDeviceName))
+      if (!validDeviceNames.has(rawListDeviceName))
         return [
           undefined,
           new AppValidationError(
-            `You provided data for these devices: ${validDeviceNames.join(", ")}. Device ${rawListDeviceName} is NOT part of this list.`,
+            `You provided data for these devices: ${validDeviceNames.keys().toArray().join(", ")}. Device ${rawListDeviceName} is NOT part of this list.`,
           ),
         ];
 
-    modeDeviceNames.push(...[...rawDeviceNames]);
+    for (const rawDeviceName of rawDeviceNamesSet)
+      modeDeviceNames.add(rawDeviceName);
   }
 
   return [modeDeviceNames, undefined];

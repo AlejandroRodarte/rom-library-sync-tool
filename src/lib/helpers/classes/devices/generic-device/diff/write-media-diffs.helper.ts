@@ -1,8 +1,9 @@
-import type { GenericDevicePaths } from "../../../../../interfaces/classes/devices/generic-device/paths/generic-device-paths.interface.js";
+import GenericDevicePaths from "../../../../../classes/devices/generic-device-paths.class.js";
+import { MEDIA } from "../../../../../constants/content-targets/content-target-names.constants.js";
+import { DIFFS } from "../../../../../constants/devices/device-top-level-data-directory-names.constants.js";
 import logger from "../../../../../objects/logger.object.js";
 import type { Consoles } from "../../../../../types/consoles/consoles.type.js";
 import buildWriteMediaNameDiffOperations from "../build/operations/build-write-media-name-diff-operations.helper.js";
-import buildMediaDiffPaths from "../build/paths/build-media-diff-paths.helper.js";
 import validateDiffPaths, {
   type ValidateDiffPathsError,
 } from "../validate/paths/validate-diff-paths.helper.js";
@@ -14,7 +15,7 @@ const writeMediaDiffs = async (
   paths: GenericDevicePaths,
   consoles: Consoles,
 ): Promise<WriteMediaDiffsError | undefined> => {
-  const diffPaths = buildMediaDiffPaths(paths);
+  const diffPaths = paths.getContentTargetDiffPaths(MEDIA);
   const ops = buildWriteMediaNameDiffOperations(paths, consoles);
 
   logger.debug(`Paths to validate: `, JSON.stringify(diffPaths, undefined, 2));
@@ -36,7 +37,7 @@ const writeMediaDiffs = async (
     const writeError = await writeMediaNameDiff(op);
     if (!writeError) {
       logger.info(
-        `Successfully wrote media diff file at ${op.paths.project.diff.file}.`,
+        `Successfully wrote media diff file at ${op.paths.project[DIFFS].file}.`,
       );
       continue;
     }

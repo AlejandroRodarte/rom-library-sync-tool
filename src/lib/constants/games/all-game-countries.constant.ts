@@ -52,4 +52,8 @@ const ALL_GAME_COUNTRIES = [
   UNKNOWN,
 ] as const;
 
+export const ALL_GAME_COUNTRIES_SET: ReadonlySet<
+  (typeof ALL_GAME_COUNTRIES)[number]
+> = new Set(ALL_GAME_COUNTRIES);
+
 export default ALL_GAME_COUNTRIES;

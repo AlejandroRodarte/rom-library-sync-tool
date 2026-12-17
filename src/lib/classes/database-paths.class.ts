@@ -18,6 +18,7 @@ import type { PathAccessItem } from "../interfaces/paths/path-access-item.interf
 import { DIR, FILE } from "../constants/fs/fs-types.constants.js";
 import { READ } from "../constants/rights/rights.constants.js";
 import ALL_CONTENT_TARGET_NAMES from "../constants/content-targets/all-content-target-names.constant.js";
+import { ES_DE_GAMELISTS, MEDIA, ROMS } from "../constants/content-targets/content-target-names.constants.js";
 
 export type ValidateMethodError = AllExistError | AllExistFalseResult["error"];
 
@@ -33,20 +34,20 @@ class DatabasePaths {
   }
 
   public getConsoleRomsDatabaseDirPath(consoleName: ConsoleName): string {
-    return this._paths.dirs.roms.consoles[consoleName];
+    return this._paths.dirs[ROMS].consoles[consoleName];
   }
 
   public getConsoleMediaNamesDatabaseDirPath(
     consoleName: ConsoleName,
     mediaName: MediaName,
   ): string {
-    return this._paths.dirs.media.consoles[consoleName][mediaName];
+    return this._paths.dirs[MEDIA].consoles[consoleName][mediaName];
   }
 
   public getConsoleEsDeGamelistDatabaseFilePath(
     consoleName: ConsoleName,
   ): string {
-    return this._paths.files["es-de-gamelists"].consoles[consoleName];
+    return this._paths.files[ES_DE_GAMELISTS].consoles[consoleName];
   }
 
   public async validate(): Promise<ValidateMethodError | undefined> {
@@ -59,14 +60,14 @@ class DatabasePaths {
         rights: READ,
       });
 
-    for (const path of Object.values(this._paths.dirs.roms.consoles))
+    for (const path of Object.values(this._paths.dirs[ROMS].consoles))
       pathAccessItems.push({
         path,
         type: DIR,
         rights: READ,
       });
 
-    for (const mediaPaths of Object.values(this._paths.dirs.media.consoles))
+    for (const mediaPaths of Object.values(this._paths.dirs[MEDIA].consoles))
       for (const path of Object.values(mediaPaths))
         pathAccessItems.push({
           path,
@@ -75,7 +76,7 @@ class DatabasePaths {
         });
 
     for (const path of Object.values(
-      this._paths.dirs["es-de-gamelists"].consoles,
+      this._paths.dirs[ES_DE_GAMELISTS].consoles,
     ))
       pathAccessItems.push({
         path,
@@ -84,7 +85,7 @@ class DatabasePaths {
       });
 
     for (const path of Object.values(
-      this._paths.files["es-de-gamelists"].consoles,
+      this._paths.files[ES_DE_GAMELISTS].consoles,
     ))
       pathAccessItems.push({
         path,
@@ -100,8 +101,8 @@ class DatabasePaths {
   private _initDatabasePaths(): IDatabasePaths {
     const paths: IDatabasePaths = {
       dirs: {
-        roms: {
-          base: environment.database.paths.roms,
+        [ROMS]: {
+          base: environment.database.paths[ROMS],
           consoles: Object.fromEntries(
             ALL_CONSOLE_NAMES.map((c) => {
               let consoleRomsDirpath: string;
@@ -109,14 +110,14 @@ class DatabasePaths {
               switch (c) {
                 case NINTENDO_WII_U:
                   consoleRomsDirpath = path.join(
-                    environment.database.paths.roms,
+                    environment.database.paths[ROMS],
                     c,
                     "roms",
                   );
                   break;
                 default:
                   consoleRomsDirpath = path.join(
-                    environment.database.paths.roms,
+                    environment.database.paths[ROMS],
                     c,
                   );
                   break;
@@ -126,37 +127,37 @@ class DatabasePaths {
             }),
           ) as ConsolePaths,
         },
-        media: {
-          base: environment.database.paths.media,
+        [MEDIA]: {
+          base: environment.database.paths[MEDIA],
           consoles: Object.fromEntries(
             ALL_CONSOLE_NAMES.map((c) => [
               c,
               Object.fromEntries(
                 ALL_MEDIA_NAMES.map((m) => [
                   m,
-                  path.join(environment.database.paths.media, c, m),
+                  path.join(environment.database.paths[MEDIA], c, m),
                 ]),
               ),
             ]),
           ) as ConsoleContent<MediaPaths>,
         },
-        "es-de-gamelists": {
-          base: environment.database.paths["es-de-gamelists"],
+        [ES_DE_GAMELISTS]: {
+          base: environment.database.paths[ES_DE_GAMELISTS],
           consoles: Object.fromEntries(
             ALL_CONSOLE_NAMES.map((c) => [
               c,
-              path.join(environment.database.paths["es-de-gamelists"], c),
+              path.join(environment.database.paths[ES_DE_GAMELISTS], c),
             ]),
           ) as ConsolePaths,
         },
       },
       files: {
-        "es-de-gamelists": {
+        [ES_DE_GAMELISTS]: {
           consoles: Object.fromEntries(
             ALL_CONSOLE_NAMES.map((c) => [
               c,
               path.join(
-                environment.database.paths["es-de-gamelists"],
+                environment.database.paths[ES_DE_GAMELISTS],
                 c,
                 "gamelist.xml",
               ),

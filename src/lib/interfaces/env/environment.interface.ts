@@ -17,7 +17,7 @@ export interface Environment {
     paths: ContentTargetPaths;
   };
   device: {
-    names: string[];
+    names: ReadonlySet<string>;
     data: {
       [deviceName: string]: {
         generic: GenericDeviceEnvData;

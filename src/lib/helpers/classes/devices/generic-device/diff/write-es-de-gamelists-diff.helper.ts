@@ -18,6 +18,7 @@ import buildEsDeGamelistEntryFromGamelistChildXmlNode from "../build/es-de-gamel
 import buildObject, {
   type BuildObjectError,
 } from "../../../../wrappers/modules/xml2js/build-object.helper.js";
+import { DIFFS, LISTS } from "../../../../../constants/devices/device-top-level-data-directory-names.constants.js";
 
 const fsExtras = {
   writeLine,
@@ -44,14 +45,14 @@ const writeEsDeGamelistsDiff = async (
   op: WriteEsDeGamelistsDiffOperation,
 ): Promise<WriteEsDeGamelistsDiffError | undefined> => {
   const [diffFileHandle, diffFileError] = await fsExtras.openFileForWriting(
-    op.paths.project.diff.file,
+    op.paths.project[DIFFS].file,
     { overwrite: true },
   );
   if (diffFileError) return diffFileError;
 
   const [deviceEsDeGamelistXmlNodes, xmlBuildError] =
     await buildEsDeGamelistRootXmlNodeChildrenFromGamelistXmlFile(
-      op.paths.project.list.file,
+      op.paths.project[LISTS].file,
     );
   if (xmlBuildError) return xmlBuildError;
 

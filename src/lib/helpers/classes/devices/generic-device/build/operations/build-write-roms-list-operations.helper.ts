@@ -1,5 +1,7 @@
+import GenericDevicePaths from "../../../../../../classes/devices/generic-device-paths.class.js";
+import { ROMS } from "../../../../../../constants/content-targets/content-target-names.constants.js";
+import { LISTS } from "../../../../../../constants/devices/device-top-level-data-directory-names.constants.js";
 import type { WriteRomsListOperation } from "../../../../../../interfaces/classes/devices/generic-device/operations/write-roms-list-operation.interface.js";
-import type { GenericDevicePaths } from "../../../../../../interfaces/classes/devices/generic-device/paths/generic-device-paths.interface.js";
 import type { Consoles } from "../../../../../../types/consoles/consoles.type.js";
 
 const buildWriteRomsListOperations = (
@@ -11,10 +13,14 @@ const buildWriteRomsListOperations = (
   for (const [, konsole] of consoles) {
     if (!konsole.contentTargetSkipFlags.canProcessRoms()) continue;
 
-    const deviceConsoleRomsDir =
-      paths.dirs["content-targets"].roms.consoles[konsole.name];
-    const projectConsolesRomsFile =
-      paths.files.project.lists.roms.consoles[konsole.name];
+    const deviceConsoleRomsDir = paths.getContentTargetDirpath({
+      type: ROMS,
+      payload: { consoleName: konsole.name },
+    });
+    const projectConsolesRomsFile = paths.getProjectContentTargetFilepath(
+      LISTS,
+      { type: ROMS, payload: { consoleName: konsole.name } },
+    );
 
     if (!deviceConsoleRomsDir || !projectConsolesRomsFile) continue;
 

@@ -1,3 +1,4 @@
+import { DIFFS, LISTS } from "../../../../../../constants/devices/device-top-level-data-directory-names.constants.js";
 import {
   READ,
   READ_WRITE,
@@ -18,19 +19,19 @@ const validateDiffPaths = async (
   paths: DiffPaths,
 ): Promise<ValidateDiffPathsError | undefined> => {
   const listDirsValidationError = await allProjectDirsExist(
-    paths.project.list.dirs,
+    paths.project[LISTS].dirs,
     READ,
   );
   if (listDirsValidationError) return listDirsValidationError;
 
   const listFilesValidationError = await allProjectFilesExist(
-    paths.project.list.files,
+    paths.project[LISTS].files,
     READ,
   );
   if (listFilesValidationError) return listFilesValidationError;
 
   const diffDirsValidationError = await allProjectDirsExist(
-    paths.project.diff.dirs,
+    paths.project[DIFFS].dirs,
     READ_WRITE,
   );
   if (diffDirsValidationError) return diffDirsValidationError;

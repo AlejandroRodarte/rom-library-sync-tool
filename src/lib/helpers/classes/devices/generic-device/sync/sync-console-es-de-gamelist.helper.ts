@@ -1,4 +1,5 @@
 import AppFailedContentExistsError from "../../../../../classes/errors/app-failed-content-exists.error.class.js";
+import { DIFFS, FAILED } from "../../../../../constants/devices/device-top-level-data-directory-names.constants.js";
 import { FILE } from "../../../../../constants/fs/fs-types.constants.js";
 import type { SyncEsDeGamelistsOperation } from "../../../../../interfaces/classes/devices/generic-device/operations/sync-es-de-gamelists-operation.interface.js";
 import type {
@@ -26,7 +27,7 @@ const syncConsoleEsDeGamelist = async (
 ): Promise<SyncConsoleEsDeGamelistError | undefined> => {
   const args: AddFilePayload = {
     type: FILE,
-    srcPath: op.paths.project.diff.file,
+    srcPath: op.paths.project[DIFFS].file,
     dstPath: op.paths.device.file,
     opts: {
       overwrite: true,
@@ -37,7 +38,7 @@ const syncConsoleEsDeGamelist = async (
 
   logger.info(
     `===== Adding ES-DE Gamelist File =====`,
-    `Source XML filepath: ${op.paths.project.diff.file}`,
+    `Source XML filepath: ${op.paths.project[DIFFS].file}`,
     `Device XML filepath: ${op.paths.device.file}`,
   );
 
@@ -45,7 +46,7 @@ const syncConsoleEsDeGamelist = async (
   if (!addError) return undefined;
 
   const [failedFileHandle, failedFileError] = await fsExtras.openFileForWriting(
-    op.paths.project.failed.file,
+    op.paths.project[FAILED].file,
     { overwrite: false },
   );
 
@@ -53,7 +54,7 @@ const syncConsoleEsDeGamelist = async (
   await failedFileHandle.close();
 
   return new AppFailedContentExistsError(
-    `Console ${op.console.name} failed to synchronize its "es-de-gamelist" file. An empty file at ${op.paths.project.failed.file} was created to denote the failure.`,
+    `Console ${op.console.name} failed to synchronize its "es-de-gamelist" file. An empty file at ${op.paths.project[FAILED].file} was created to denote the failure.`,
   );
 };
 

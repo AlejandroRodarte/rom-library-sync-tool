@@ -1,9 +1,9 @@
+import GenericDevicePaths from "../../../../../classes/devices/generic-device-paths.class.js";
 import type FileIOExtras from "../../../../../classes/file-io/file-io-extras.class.js";
-import type { GenericDevicePaths } from "../../../../../interfaces/classes/devices/generic-device/paths/generic-device-paths.interface.js";
+import { ES_DE_GAMELISTS } from "../../../../../constants/content-targets/content-target-names.constants.js";
 import logger from "../../../../../objects/logger.object.js";
 import type { Consoles } from "../../../../../types/consoles/consoles.type.js";
 import buildSyncEsDeGamelistsOperations from "../build/operations/build-sync-es-de-gamelists-operations.helper.js";
-import buildEsDeGamelistsSyncPaths from "../build/paths/build-es-de-gamelists-sync-paths.helper.js";
 import validateSyncPaths, {
   type ValidateSyncPathsError,
 } from "../validate/paths/validate-sync-paths.helper.js";
@@ -16,7 +16,7 @@ const syncEsDeGamelists = async (
   consoles: Consoles,
   fileIOExtras: FileIOExtras,
 ): Promise<SyncEsDeGamelistsError | undefined> => {
-  const syncPaths = buildEsDeGamelistsSyncPaths(paths);
+  const syncPaths = paths.getContentTargetSyncPaths(ES_DE_GAMELISTS);
   logger.debug(`Paths to validate: `, JSON.stringify(syncPaths, undefined, 2));
 
   const pathsValidationError = await validateSyncPaths(syncPaths, fileIOExtras);
@@ -47,7 +47,7 @@ const syncEsDeGamelists = async (
     logger.warn(
       `Something went wrong while copying over the new es-de-gamelist file.`,
       syncError.toString(),
-      `Will skip the "es-de-gamelists" content target for console ${op.console.name} on all modes going forward.`,
+      `Will skip the "${ES_DE_GAMELISTS}" content target for console ${op.console.name} on all modes going forward.`,
     );
 
     const konsole = consoles.get(op.console.name);

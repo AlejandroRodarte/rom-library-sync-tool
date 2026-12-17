@@ -1,16 +1,20 @@
 import AppValidationError from "../../../classes/errors/app-validation-error.class.js";
 import ALL_AND_NONE from "../../../constants/all-and-none.constant.js";
 import { ALL, NONE } from "../../../constants/all-none-rest.constants.js";
-import ALL_CONTENT_TARGET_NAMES from "../../../constants/content-targets/all-content-target-names.constant.js";
+import ALL_CONTENT_TARGET_NAMES, {
+  ALL_CONTENT_TARGET_NAMES_SET,
+} from "../../../constants/content-targets/all-content-target-names.constant.js";
 import type { ContentTargetName } from "../../../types/content-targets/content-target-name.type.js";
 import typeGuards from "../../typescript/guards/index.js";
-import isStringArrayASubset from "../../validation/is-string-array-a-subset.helper.js";
 
 const buildContentTargetNamesFromRawValue = (
   rawContentTargetNames: string | string[],
-  validContentTargetNames: ContentTargetName[] = [...ALL_CONTENT_TARGET_NAMES],
-): [ContentTargetName[], undefined] | [undefined, AppValidationError] => {
-  const contentTargetNames: ContentTargetName[] = [];
+  validContentTargetNames: ReadonlySet<ContentTargetName> = ALL_CONTENT_TARGET_NAMES_SET,
+):
+  | [ReadonlySet<ContentTargetName>, undefined]
+  | [undefined, AppValidationError] => {
+  const contentTargetNames: Set<ContentTargetName> = new Set();
+
   if (typeof rawContentTargetNames === "string") {
     if (!typeGuards.isAllOrNone(rawContentTargetNames))
       return [
@@ -22,7 +26,8 @@ const buildContentTargetNamesFromRawValue = (
 
     switch (rawContentTargetNames) {
       case ALL:
-        contentTargetNames.push(...[...validContentTargetNames]);
+        for (const validContentTargetName of validContentTargetNames)
+          contentTargetNames.add(validContentTargetName);
         break;
       case NONE:
         break;
@@ -36,15 +41,20 @@ const buildContentTargetNamesFromRawValue = (
         ),
       ];
 
-    if (!isStringArrayASubset(validContentTargetNames, rawContentTargetNames))
+    const rawContentTargetNamesSet: ReadonlySet<ContentTargetName> = new Set(
+      rawContentTargetNames,
+    );
+
+    if (!rawContentTargetNamesSet.isSubsetOf(validContentTargetNames))
       return [
         undefined,
         new AppValidationError(
-          `Attempted to build a content target name list based on the following "official list": ${validContentTargetNames.join(", ")}. However, the "real list" has elements that are NOT part of the official list: ${rawContentTargetNames.join(", ")}. Please make sure the "real list" is a subset of the "official list".`,
+          `Attempted to build a content target name list based on the following "official list": ${validContentTargetNames.keys().toArray().join(", ")}. However, the "real list" has elements that are NOT part of the official list: ${rawContentTargetNamesSet.keys().toArray().join(", ")}. Please make sure the "real list" is a subset of the "official list".`,
         ),
       ];
 
-    contentTargetNames.push(...[...rawContentTargetNames]);
+    for (const rawContentTargetName of rawContentTargetNamesSet)
+      contentTargetNames.add(rawContentTargetName);
   }
 
   return [contentTargetNames, undefined];

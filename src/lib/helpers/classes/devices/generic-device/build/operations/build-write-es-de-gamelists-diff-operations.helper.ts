@@ -1,5 +1,10 @@
+import GenericDevicePaths from "../../../../../../classes/devices/generic-device-paths.class.js";
+import { ES_DE_GAMELISTS } from "../../../../../../constants/content-targets/content-target-names.constants.js";
+import {
+  DIFFS,
+  LISTS,
+} from "../../../../../../constants/devices/device-top-level-data-directory-names.constants.js";
 import type { WriteEsDeGamelistsDiffOperation } from "../../../../../../interfaces/classes/devices/generic-device/operations/write-es-de-gamelists-diff-operation.interface.js";
-import type { GenericDevicePaths } from "../../../../../../interfaces/classes/devices/generic-device/paths/generic-device-paths.interface.js";
 import type { Consoles } from "../../../../../../types/consoles/consoles.type.js";
 
 const buildWriteEsDeGamelistsDiffOperations = (
@@ -12,9 +17,15 @@ const buildWriteEsDeGamelistsDiffOperations = (
     if (!konsole.contentTargetSkipFlags.canProcessEsDeGamelist()) continue;
 
     const projectConsoleEsDeGamelistListFilePath =
-      paths.files.project.lists["es-de-gamelists"].consoles[konsole.name];
+      paths.getProjectContentTargetFilepath(LISTS, {
+        type: ES_DE_GAMELISTS,
+        payload: { consoleName: konsole.name },
+      });
     const projectConsoleEsDeGamelistDiffFilePath =
-      paths.files.project.diffs["es-de-gamelists"].consoles[konsole.name];
+      paths.getProjectContentTargetFilepath(DIFFS, {
+        type: ES_DE_GAMELISTS,
+        payload: { consoleName: konsole.name },
+      });
 
     if (
       !projectConsoleEsDeGamelistListFilePath ||
@@ -25,10 +36,10 @@ const buildWriteEsDeGamelistsDiffOperations = (
     ops.push({
       paths: {
         project: {
-          list: {
+          [LISTS]: {
             file: projectConsoleEsDeGamelistListFilePath,
           },
-          diff: {
+          [DIFFS]: {
             file: projectConsoleEsDeGamelistDiffFilePath,
           },
         },

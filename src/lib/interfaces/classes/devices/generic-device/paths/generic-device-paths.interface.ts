@@ -2,6 +2,12 @@ import type {
   MEDIA,
   ROMS,
 } from "../../../../../constants/content-targets/content-target-names.constants.js";
+import type {
+  DIFFS,
+  FAILED,
+  LISTS,
+  LOGS,
+} from "../../../../../constants/devices/device-top-level-data-directory-names.constants.js";
 import type { ContentTargetName } from "../../../../../types/content-targets/content-target-name.type.js";
 import type { GenericDeviceContentTargetsDirPaths } from "./generic-device-content-targets-dir-paths.interface.js";
 import type { GenericDeviceContentTargetsFilePaths } from "./generic-device-content-targets-file-paths.interface.js";
@@ -16,22 +22,22 @@ export interface GenericDevicePaths {
   dirs: {
     project: {
       base: string; // devices/<device>/
-      logs: {
+      [LOGS]: {
         base: string; // devices/<device>/logs/
       };
-      lists: {
+      [LISTS]: {
         base: string; // devices/<device>/lists/
         "content-targets": {
           [T in ContentTargetName]: GenericDeviceProjectListsDirPaths[T];
         };
       };
-      diffs: {
+      [DIFFS]: {
         base: string; // devices/<device>/diffs/
         "content-targets": {
           [T in ContentTargetName]: GenericDeviceProjectDiffsDirPaths[T];
         };
       };
-      failed: {
+      [FAILED]: {
         base: string; // devices/<device>/failed/
         "content-targets": {
           [T in ContentTargetName]: GenericDeviceProjectFailedDirPaths[T];
@@ -45,17 +51,17 @@ export interface GenericDevicePaths {
   files: {
     project: {
       synced: string; // devices/<device>/synced,
-      logs: {
+      [LOGS]: {
         duplicates: string; // devices/<device>/logs/duplicates.log.txt
         scrapped: string; // devices/<device>/logs/scrapped.log.txt
       };
-      lists: {
+      [LISTS]: {
         [T in ContentTargetName]: GenericDeviceProjectListsFilePaths[T];
       };
-      diffs: {
+      [DIFFS]: {
         [T in ContentTargetName]: GenericDeviceProjectDiffsFilePaths[T];
       };
-      failed: {
+      [FAILED]: {
         [T in ContentTargetName]: GenericDeviceProjectFailedFilePaths[T];
       };
     };

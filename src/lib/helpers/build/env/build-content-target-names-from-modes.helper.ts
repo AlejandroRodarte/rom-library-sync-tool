@@ -8,17 +8,16 @@ import {
 } from "../../../constants/modes/mode-names.constants.js";
 import type { ContentTargetName } from "../../../types/content-targets/content-target-name.type.js";
 import type { ModeName } from "../../../types/modes/mode-name.type.js";
-import buildIntersectedStringArray from "../build-intersected-string-array.helper.js";
 
 const buildContentTargetNamesFromModes = (
   mode: ModeName,
   modeContentTargetNames: {
-    list: ContentTargetName[];
-    diff: ContentTargetName[];
-    sync: ContentTargetName[];
+    list: ReadonlySet<ContentTargetName>;
+    diff: ReadonlySet<ContentTargetName>;
+    sync: ReadonlySet<ContentTargetName>;
   },
-): ContentTargetName[] => {
-  let contentTargetNames: ContentTargetName[] = [];
+): ReadonlySet<ContentTargetName> => {
+  let contentTargetNames: ReadonlySet<ContentTargetName>;
 
   switch (mode) {
     case LIST: {
@@ -34,26 +33,20 @@ const buildContentTargetNamesFromModes = (
       break;
     }
     case LIST_DIFF: {
-      contentTargetNames = buildIntersectedStringArray(
-        modeContentTargetNames.list,
+      contentTargetNames = modeContentTargetNames.list.intersection(
         modeContentTargetNames.diff,
       );
       break;
     }
     case DIFF_SYNC: {
-      contentTargetNames = buildIntersectedStringArray(
-        modeContentTargetNames.diff,
+      contentTargetNames = modeContentTargetNames.diff.intersection(
         modeContentTargetNames.sync,
       );
       break;
     }
     case LIST_DIFF_SYNC: {
-      contentTargetNames = buildIntersectedStringArray(
-        modeContentTargetNames.list,
-        buildIntersectedStringArray(
-          modeContentTargetNames.diff,
-          modeContentTargetNames.sync,
-        ),
+      contentTargetNames = modeContentTargetNames.list.intersection(
+        modeContentTargetNames.diff.intersection(modeContentTargetNames.sync),
       );
       break;
     }

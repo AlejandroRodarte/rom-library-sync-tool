@@ -1,5 +1,10 @@
+import GenericDevicePaths from "../../../../../../classes/devices/generic-device-paths.class.js";
+import { MEDIA } from "../../../../../../constants/content-targets/content-target-names.constants.js";
+import {
+  DIFFS,
+  FAILED,
+} from "../../../../../../constants/devices/device-top-level-data-directory-names.constants.js";
 import type { SyncMediaOperation } from "../../../../../../interfaces/classes/devices/generic-device/operations/sync-media-operation.interface.js";
-import type { GenericDevicePaths } from "../../../../../../interfaces/classes/devices/generic-device/paths/generic-device-paths.interface.js";
 import databasePaths from "../../../../../../objects/database-paths.object.js";
 import type { Consoles } from "../../../../../../types/consoles/consoles.type.js";
 
@@ -10,32 +15,24 @@ const buildSyncMediaOperations = (
   const ops: SyncMediaOperation[] = [];
 
   for (const [, konsole] of consoles) {
-    const projectConsoleMediaDiffFilePaths =
-      paths.files.project.diffs.media.consoles[konsole.name];
-    const projectConsoleMediaFailedFilePaths =
-      paths.files.project.failed.media.consoles[konsole.name];
-    const deviceConsoleMediaDirPaths =
-      paths.dirs["content-targets"].media.consoles[konsole.name];
-
-    if (
-      !projectConsoleMediaDiffFilePaths ||
-      !projectConsoleMediaFailedFilePaths ||
-      !deviceConsoleMediaDirPaths
-    )
-      continue;
-
     for (const mediaName of konsole.mediaNames) {
-      if (
-        !konsole.contentTargetSkipFlags.canProcessMediaName(mediaName)
-      )
+      if (!konsole.contentTargetSkipFlags.canProcessMediaName(mediaName))
         continue;
 
       const projectConsoleMediaNameDiffFilePath =
-        projectConsoleMediaDiffFilePaths[mediaName];
+        paths.getProjectContentTargetFilepath(DIFFS, {
+          type: MEDIA,
+          payload: { consoleName: konsole.name, mediaName },
+        });
       const projectConsoleMediaNameFailedFilePath =
-        projectConsoleMediaFailedFilePaths[mediaName];
-      const deviceConsoleMediaNameDirPath =
-        deviceConsoleMediaDirPaths.names[mediaName];
+        paths.getProjectContentTargetFilepath(FAILED, {
+          type: MEDIA,
+          payload: { consoleName: konsole.name, mediaName },
+        });
+      const deviceConsoleMediaNameDirPath = paths.getContentTargetDirpath({
+        type: MEDIA,
+        payload: { consoleName: konsole.name, mediaName },
+      });
 
       if (
         !projectConsoleMediaNameDiffFilePath ||
@@ -53,10 +50,10 @@ const buildSyncMediaOperations = (
       ops.push({
         paths: {
           project: {
-            diff: {
+            [DIFFS]: {
               file: projectConsoleMediaNameDiffFilePath,
             },
-            failed: {
+            [FAILED]: {
               file: projectConsoleMediaNameFailedFilePath,
             },
           },

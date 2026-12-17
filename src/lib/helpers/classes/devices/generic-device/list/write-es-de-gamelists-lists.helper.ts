@@ -1,9 +1,9 @@
+import GenericDevicePaths from "../../../../../classes/devices/generic-device-paths.class.js";
 import type FileIOExtras from "../../../../../classes/file-io/file-io-extras.class.js";
-import type { GenericDevicePaths } from "../../../../../interfaces/classes/devices/generic-device/paths/generic-device-paths.interface.js";
+import { ES_DE_GAMELISTS } from "../../../../../constants/content-targets/content-target-names.constants.js";
 import logger from "../../../../../objects/logger.object.js";
 import type { Consoles } from "../../../../../types/consoles/consoles.type.js";
 import buildWriteEsDeGamelistsListOperations from "../build/operations/build-write-es-de-gamelists-list-operations.helper.js";
-import buildEsDeGamelistsListPaths from "../build/paths/build-es-de-gamelists-list-paths.helper.js";
 import validateListPaths, {
   type ValidateListPathsError,
 } from "../validate/paths/validate-list-paths.helper.js";
@@ -16,7 +16,7 @@ const writeEsDeGamelistsLists = async (
   consoles: Consoles,
   fileIOExtras: FileIOExtras,
 ): Promise<WriteEsDeGamelistsListsError | undefined> => {
-  const listPaths = buildEsDeGamelistsListPaths(paths);
+  const listPaths = paths.getContentTargetListPaths(ES_DE_GAMELISTS);
   const ops = buildWriteEsDeGamelistsListOperations(paths, consoles);
 
   logger.debug(`Paths to validate: `, JSON.stringify(listPaths, undefined, 2));
@@ -49,7 +49,7 @@ const writeEsDeGamelistsLists = async (
     logger.warn(
       `Something went wrong while producing the es-de-gamelist file.`,
       writeError.toString(),
-      `Will skip the "es-de-gamelists" content target for all modes on console ${op.names.console}.`,
+      `Will skip the "${ES_DE_GAMELISTS}" content target for all modes on console ${op.names.console}.`,
     );
 
     const konsole = consoles.get(op.names.console);

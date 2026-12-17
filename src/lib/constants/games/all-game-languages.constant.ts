@@ -36,4 +36,8 @@ const ALL_GAME_LANGUAGES = [
   "Kw",
 ] as const;
 
+export const ALL_GAME_LANGUAGES_SET: ReadonlySet<
+  (typeof ALL_GAME_LANGUAGES)[number]
+> = new Set(ALL_GAME_LANGUAGES);
+
 export default ALL_GAME_LANGUAGES;

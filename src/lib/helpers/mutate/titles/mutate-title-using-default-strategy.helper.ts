@@ -1,10 +1,10 @@
 import type Title from "../../../classes/entities/title.class.js";
 import { BIOS_TITLE_SEGMENT } from "../../../constants/titles/title-name-segments.constnats.js";
-import bannedGameLabelsPriorityList from "../../../objects/helpers/mutate/titles/filters/filter-title-using-default-strategy/banned-game-labels-priority-list.object.js";
-import gameCountriesPriorityList from "../../../objects/helpers/mutate/titles/filters/filter-title-using-default-strategy/game-countries-priority-list.object.js";
-import gameLanguagesPriorityList from "../../../objects/helpers/mutate/titles/filters/filter-title-using-default-strategy/game-languages-priority-list.object.js";
-import gameVersionSystemsPriorityList from "../../../objects/helpers/mutate/titles/filters/filter-title-using-default-strategy/game-version-systems-priority-list.object.js";
-import whitelistedGameLabelsPriorityList from "../../../objects/helpers/mutate/titles/filters/filter-title-using-default-strategy/whitelisted-game-labels-priority-list.object.js";
+import bannedGameLabelsPriorityList from "../../../objects/helpers/mutate/titles/mutate-titles-using-default-strategy/banned-game-labels-priority-list.object.js";
+import gameCountriesPriorityList from "../../../objects/helpers/mutate/titles/mutate-titles-using-default-strategy/game-countries-priority-list.object.js";
+import gameLanguagesPriorityList from "../../../objects/helpers/mutate/titles/mutate-titles-using-default-strategy/game-languages-priority-list.object.js";
+import gameVersionSystemsPriorityList from "../../../objects/helpers/mutate/titles/mutate-titles-using-default-strategy/game-version-systems-priority-list.object.js";
+import whitelistedGameLabelsPriorityList from "../../../objects/helpers/mutate/titles/mutate-titles-using-default-strategy/whitelisted-game-labels-priority-list.object.js";
 import buildGameVersionSystemsListFromTitleAndBaseList from "../../build/games/build-game-version-systems-list-from-title-and-base-list.helper.js";
 import unselectManyTitleGamesByBannedLabelSegmentsImposedBySpecialFlags from "./unselect-many-title-games-by-banned-label-segments-imposed-by-special-flags.helper.js";
 import unselectManyTitleGamesByBannedLabelSegmentsPriorityList from "./unselect-many-title-games-by-banned-label-segments-priority-list.helper.js";

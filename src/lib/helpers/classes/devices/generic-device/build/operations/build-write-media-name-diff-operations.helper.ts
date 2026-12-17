@@ -1,5 +1,10 @@
+import GenericDevicePaths from "../../../../../../classes/devices/generic-device-paths.class.js";
+import { MEDIA } from "../../../../../../constants/content-targets/content-target-names.constants.js";
+import {
+  DIFFS,
+  LISTS,
+} from "../../../../../../constants/devices/device-top-level-data-directory-names.constants.js";
 import type { WriteMediaNameDiffOperation } from "../../../../../../interfaces/classes/devices/generic-device/operations/write-media-name-diff-operation.interface.js";
-import type { GenericDevicePaths } from "../../../../../../interfaces/classes/devices/generic-device/paths/generic-device-paths.interface.js";
 import type { Consoles } from "../../../../../../types/consoles/consoles.type.js";
 
 const buildWriteMediaNameDiffOperations = (
@@ -9,21 +14,21 @@ const buildWriteMediaNameDiffOperations = (
   const ops: WriteMediaNameDiffOperation[] = [];
 
   for (const [, konsole] of consoles) {
-    const projectConsoleMediaListFilePaths =
-      paths.files.project.lists.media.consoles[konsole.name];
-    const projectConsoleMediaDiffFilePaths =
-      paths.files.project.diffs.media.consoles[konsole.name];
-    if (!projectConsoleMediaListFilePaths || !projectConsoleMediaDiffFilePaths)
-      continue;
-
     for (const mediaName of konsole.mediaNames) {
       if (!konsole.contentTargetSkipFlags.canProcessMediaName(mediaName))
         continue;
 
       const projectConsoleMediaNameListFilePath =
-        projectConsoleMediaListFilePaths[mediaName];
+        paths.getProjectContentTargetFilepath(LISTS, {
+          type: MEDIA,
+          payload: { consoleName: konsole.name, mediaName },
+        });
       const projectConsoleMediaNameDiffFilePath =
-        projectConsoleMediaDiffFilePaths[mediaName];
+        paths.getProjectContentTargetFilepath(DIFFS, {
+          type: MEDIA,
+          payload: { consoleName: konsole.name, mediaName },
+        });
+
       if (
         !projectConsoleMediaNameListFilePath ||
         !projectConsoleMediaNameDiffFilePath
@@ -33,10 +38,10 @@ const buildWriteMediaNameDiffOperations = (
       ops.push({
         paths: {
           project: {
-            list: {
+            [LISTS]: {
               file: projectConsoleMediaNameListFilePath,
             },
-            diff: {
+            [DIFFS]: {
               file: projectConsoleMediaNameDiffFilePath,
             },
           },

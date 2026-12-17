@@ -1,5 +1,10 @@
+import GenericDevicePaths from "../../../../../../classes/devices/generic-device-paths.class.js";
+import { ES_DE_GAMELISTS } from "../../../../../../constants/content-targets/content-target-names.constants.js";
+import {
+  DIFFS,
+  FAILED,
+} from "../../../../../../constants/devices/device-top-level-data-directory-names.constants.js";
 import type { SyncEsDeGamelistsOperation } from "../../../../../../interfaces/classes/devices/generic-device/operations/sync-es-de-gamelists-operation.interface.js";
-import type { GenericDevicePaths } from "../../../../../../interfaces/classes/devices/generic-device/paths/generic-device-paths.interface.js";
 import type { Consoles } from "../../../../../../types/consoles/consoles.type.js";
 
 const buildSyncEsDeGamelistsOperations = (
@@ -9,15 +14,22 @@ const buildSyncEsDeGamelistsOperations = (
   const ops: SyncEsDeGamelistsOperation[] = [];
 
   for (const [, konsole] of consoles) {
-    if (!konsole.contentTargetSkipFlags.canProcessEsDeGamelist())
-      continue;
+    if (!konsole.contentTargetSkipFlags.canProcessEsDeGamelist()) continue;
 
     const projectConsoleEsDeGamelistDiffFilePath =
-      paths.files.project.diffs["es-de-gamelists"].consoles[konsole.name];
+      paths.getProjectContentTargetFilepath(DIFFS, {
+        type: ES_DE_GAMELISTS,
+        payload: { consoleName: konsole.name },
+      });
     const projectConsoleEsDeGamelistFailedFilePath =
-      paths.files.project.failed["es-de-gamelists"].consoles[konsole.name];
-    const deviceConsoleEsDeGamelistFilePath =
-      paths.files["content-targets"]["es-de-gamelists"].consoles[konsole.name];
+      paths.getProjectContentTargetFilepath(FAILED, {
+        type: ES_DE_GAMELISTS,
+        payload: { consoleName: konsole.name },
+      });
+    const deviceConsoleEsDeGamelistFilePath = paths.getContentTargetFilepath(
+      ES_DE_GAMELISTS,
+      konsole.name,
+    );
 
     if (
       !projectConsoleEsDeGamelistDiffFilePath ||
@@ -29,10 +41,10 @@ const buildSyncEsDeGamelistsOperations = (
     ops.push({
       paths: {
         project: {
-          diff: {
+          [DIFFS]: {
             file: projectConsoleEsDeGamelistDiffFilePath,
           },
-          failed: {
+          [FAILED]: {
             file: projectConsoleEsDeGamelistFailedFilePath,
           },
         },

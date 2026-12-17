@@ -1,3 +1,4 @@
+import { MEDIA } from "../../../constants/content-targets/content-target-names.constants.js";
 import {
   DIFF,
   DIFF_SYNC,
@@ -6,138 +7,154 @@ import {
   LIST_DIFF_SYNC,
   SYNC,
 } from "../../../constants/modes/mode-names.constants.js";
-import type { GenericDeviceConsolesDataEnvData } from "../../../types/classes/devices/generic-device/env/generic-device-consoles-data-env-data.type.js";
+import type { GenericDeviceConsoleEnvData } from "../../../interfaces/classes/devices/generic-device/env/generic-device-console-env-data.interface.js";
 import type { ConsoleName } from "../../../types/consoles/console-name.type.js";
 import type { ModeName } from "../../../types/modes/mode-name.type.js";
-import buildIntersectedStringArray from "../build-intersected-string-array.helper.js";
 import buildConsoleNamesFromModes from "./build-console-names-from-modes.helper.js";
 
 const buildDeviceConsolesEnvDataFromModes = (
   mode: ModeName,
   modeDeviceConsolesEnvData: {
-    list: GenericDeviceConsolesDataEnvData;
-    diff: GenericDeviceConsolesDataEnvData;
-    sync: GenericDeviceConsolesDataEnvData;
+    list: ReadonlyMap<ConsoleName, GenericDeviceConsoleEnvData>;
+    diff: ReadonlyMap<ConsoleName, GenericDeviceConsoleEnvData>;
+    sync: ReadonlyMap<ConsoleName, GenericDeviceConsoleEnvData>;
   },
-): GenericDeviceConsolesDataEnvData => {
-  const listConsoleNames: ConsoleName[] = Object.entries(
-    modeDeviceConsolesEnvData.list,
-  ).map(([, cd]) => cd.name);
-  const diffConsoleNames: ConsoleName[] = Object.entries(
-    modeDeviceConsolesEnvData.diff,
-  ).map(([, cd]) => cd.name);
-  const syncConsoleNames: ConsoleName[] = Object.entries(
-    modeDeviceConsolesEnvData.sync,
-  ).map(([, cd]) => cd.name);
+): ReadonlyMap<ConsoleName, GenericDeviceConsoleEnvData> => {
+  const listConsoleNames: ReadonlySet<ConsoleName> = new Set(
+    modeDeviceConsolesEnvData.list.keys(),
+  );
+  const diffConsoleNames: ReadonlySet<ConsoleName> = new Set(
+    modeDeviceConsolesEnvData.diff.keys(),
+  );
+  const syncConsoleNames: ReadonlySet<ConsoleName> = new Set(
+    modeDeviceConsolesEnvData.sync.keys(),
+  );
 
-  const consoleNames: ConsoleName[] = buildConsoleNamesFromModes(mode, {
+  const consoleNames = buildConsoleNamesFromModes(mode, {
     list: listConsoleNames,
     diff: diffConsoleNames,
     sync: syncConsoleNames,
   });
 
-  const deviceConsolesEnvData: GenericDeviceConsolesDataEnvData = {};
+  const deviceConsolesEnvData: Map<ConsoleName, GenericDeviceConsoleEnvData> =
+    new Map();
+
   for (const consoleName of consoleNames)
     switch (mode) {
       case LIST: {
-        const listConsoleEnvData = modeDeviceConsolesEnvData.list[consoleName];
+        const listConsoleEnvData =
+          modeDeviceConsolesEnvData.list.get(consoleName);
         if (!listConsoleEnvData) continue;
-        deviceConsolesEnvData[consoleName] = {
+
+        deviceConsolesEnvData.set(consoleName, {
           name: consoleName,
           "content-targets": {
-            media: {
-              names: listConsoleEnvData["content-targets"].media.names,
+            [MEDIA]: {
+              names: listConsoleEnvData["content-targets"][MEDIA].names,
             },
           },
-        };
+        });
         break;
       }
       case DIFF: {
-        const diffConsoleEnvData = modeDeviceConsolesEnvData.diff[consoleName];
+        const diffConsoleEnvData =
+          modeDeviceConsolesEnvData.diff.get(consoleName);
         if (!diffConsoleEnvData) continue;
-        deviceConsolesEnvData[consoleName] = {
+
+        deviceConsolesEnvData.set(consoleName, {
           name: consoleName,
           "content-targets": {
-            media: {
-              names: diffConsoleEnvData["content-targets"].media.names,
+            [MEDIA]: {
+              names: diffConsoleEnvData["content-targets"][MEDIA].names,
             },
           },
-        };
+        });
         break;
       }
       case SYNC: {
-        const syncConsoleEnvData = modeDeviceConsolesEnvData.sync[consoleName];
+        const syncConsoleEnvData =
+          modeDeviceConsolesEnvData.sync.get(consoleName);
         if (!syncConsoleEnvData) continue;
-        deviceConsolesEnvData[consoleName] = {
+
+        deviceConsolesEnvData.set(consoleName, {
           name: consoleName,
           "content-targets": {
-            media: {
-              names: syncConsoleEnvData["content-targets"].media.names,
+            [MEDIA]: {
+              names: syncConsoleEnvData["content-targets"][MEDIA].names,
             },
           },
-        };
+        });
         break;
       }
       case LIST_DIFF: {
-        const listConsoleEnvData = modeDeviceConsolesEnvData.list[consoleName];
-        const diffConsoleEnvData = modeDeviceConsolesEnvData.diff[consoleName];
+        const listConsoleEnvData =
+          modeDeviceConsolesEnvData.list.get(consoleName);
+        const diffConsoleEnvData =
+          modeDeviceConsolesEnvData.diff.get(consoleName);
 
         if (!listConsoleEnvData || !diffConsoleEnvData) continue;
 
-        deviceConsolesEnvData[consoleName] = {
+        deviceConsolesEnvData.set(consoleName, {
           name: consoleName,
           "content-targets": {
-            media: {
-              names: buildIntersectedStringArray(
-                listConsoleEnvData["content-targets"].media.names,
-                diffConsoleEnvData["content-targets"].media.names,
+            [MEDIA]: {
+              names: listConsoleEnvData["content-targets"][
+                MEDIA
+              ].names.intersection(
+                diffConsoleEnvData["content-targets"][MEDIA].names,
               ),
             },
           },
-        };
+        });
         break;
       }
       case DIFF_SYNC: {
-        const diffConsoleEnvData = modeDeviceConsolesEnvData.diff[consoleName];
-        const syncConsoleEnvData = modeDeviceConsolesEnvData.sync[consoleName];
+        const diffConsoleEnvData =
+          modeDeviceConsolesEnvData.diff.get(consoleName);
+        const syncConsoleEnvData =
+          modeDeviceConsolesEnvData.sync.get(consoleName);
 
         if (!diffConsoleEnvData || !syncConsoleEnvData) continue;
 
-        deviceConsolesEnvData[consoleName] = {
+        deviceConsolesEnvData.set(consoleName, {
           name: consoleName,
           "content-targets": {
-            media: {
-              names: buildIntersectedStringArray(
-                diffConsoleEnvData["content-targets"].media.names,
-                syncConsoleEnvData["content-targets"].media.names,
+            [MEDIA]: {
+              names: diffConsoleEnvData["content-targets"][
+                MEDIA
+              ].names.intersection(
+                syncConsoleEnvData["content-targets"][MEDIA].names,
               ),
             },
           },
-        };
+        });
         break;
       }
       case LIST_DIFF_SYNC: {
-        const listConsoleEnvData = modeDeviceConsolesEnvData.list[consoleName];
-        const diffConsoleEnvData = modeDeviceConsolesEnvData.diff[consoleName];
-        const syncConsoleEnvData = modeDeviceConsolesEnvData.sync[consoleName];
+        const listConsoleEnvData =
+          modeDeviceConsolesEnvData.list.get(consoleName);
+        const diffConsoleEnvData =
+          modeDeviceConsolesEnvData.diff.get(consoleName);
+        const syncConsoleEnvData =
+          modeDeviceConsolesEnvData.sync.get(consoleName);
 
         if (!listConsoleEnvData || !diffConsoleEnvData || !syncConsoleEnvData)
           continue;
 
-        deviceConsolesEnvData[consoleName] = {
+        deviceConsolesEnvData.set(consoleName, {
           name: consoleName,
           "content-targets": {
-            media: {
-              names: buildIntersectedStringArray(
-                listConsoleEnvData["content-targets"].media.names,
-                buildIntersectedStringArray(
-                  diffConsoleEnvData["content-targets"].media.names,
-                  syncConsoleEnvData["content-targets"].media.names,
+            [MEDIA]: {
+              names: listConsoleEnvData["content-targets"][
+                MEDIA
+              ].names.intersection(
+                diffConsoleEnvData["content-targets"][MEDIA].names.intersection(
+                  syncConsoleEnvData["content-targets"][MEDIA].names,
                 ),
               ),
             },
           },
-        };
+        });
         break;
       }
     }

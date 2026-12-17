@@ -14,16 +14,16 @@ import deviceNamesFromModes from "./build-device-names-from-modes.helper.js";
 import buildDeviceNamesFromRawValue from "./build-device-names-from-raw-value.helper.js";
 import buildConsoleNamesFromRawValue from "./build-console-names-from-raw-value.helper.js";
 import buildContentTargetNamesFromRawValue from "./build-content-target-names-from-raw-value.helper.js";
-import type { ContentTargetName } from "../../../types/content-targets/content-target-name.type.js";
 import buildContentTargetNamesFromModes from "./build-content-target-names-from-modes.helper.js";
 import readFileSync from "../../wrappers/modules/fs/read-file-sync.helper.js";
 import { DATA_DIR_PATH } from "../../../constants/paths.constants.js";
-import isStringArrayASubset from "../../validation/is-string-array-a-subset.helper.js";
 import buildConsolesMediaNamesFromRawValue from "./build-consoles-media-names-from-raw-value.helper.js";
-import ALL_MEDIA_NAMES from "../../../constants/media/all-media-names.constant.js";
+import { ALL_MEDIA_NAMES_SET } from "../../../constants/media/all-media-names.constant.js";
 import AppNotFoundError from "../../../classes/errors/app-not-found-error.class.js";
-import type { GenericDeviceConsolesDataEnvData } from "../../../types/classes/devices/generic-device/env/generic-device-consoles-data-env-data.type.js";
 import ALL_TITLE_NAME_BUILD_STRATEGIES from "../../../constants/titles/all-title-name-build-strategies.constant.js";
+import type { GenericDeviceConsoleEnvData } from "../../../interfaces/classes/devices/generic-device/env/generic-device-console-env-data.interface.js";
+import type { ConsoleName } from "../../../types/consoles/console-name.type.js";
+import { MEDIA } from "../../../constants/content-targets/content-target-names.constants.js";
 
 const buildEnvironment = (): Environment => {
   const [environmentFileRawContent, readFileError] = readFileSync(
@@ -76,16 +76,20 @@ const buildEnvironment = (): Environment => {
   /**
    * device.data.keys
    **/
-  const dataDeviceNames = Object.keys(jsonRawEnvironment.device.data);
+  const dataDeviceNames: ReadonlySet<string> = new Set(
+    Object.keys(jsonRawEnvironment.device.data),
+  );
 
   /**
    * device.names.list
    **/
-  const officialDeviceNames = jsonRawEnvironment.device.names.list;
+  const officialDeviceNames: ReadonlySet<string> = new Set(
+    jsonRawEnvironment.device.names.list,
+  );
 
-  if (!isStringArrayASubset(dataDeviceNames, officialDeviceNames))
+  if (!officialDeviceNames.isSubsetOf(dataDeviceNames))
     throw new AppValidationError(
-      `You provided data for the following devices: ${dataDeviceNames.join(", ")}. However, you are telling the program that "${officialDeviceNames.join(", ")}" is the official list of devices you want to work with. Please make your "official" device list a subset of the device list you actually provide data for.`,
+      `You provided data for the following devices: ${dataDeviceNames.keys().toArray().join(", ")}. However, you are telling the program that "${officialDeviceNames.keys().toArray().join(", ")}" is the official list of devices you want to work with. Please make your "official" device list a subset of the device list you actually provide data for.`,
     );
 
   /**
@@ -168,44 +172,20 @@ const buildEnvironment = (): Environment => {
     /**
      * device's consoles environment data for list mode
      **/
-    const listConsolesEnvData: GenericDeviceConsolesDataEnvData = {};
-    for (const listConsoleName of listConsoleNames)
-      listConsolesEnvData[listConsoleName] = {
-        name: listConsoleName,
-        "content-targets": {
-          media: {
-            names: [],
-          },
-        },
-      };
+    const listConsolesEnvData: Map<ConsoleName, GenericDeviceConsoleEnvData> =
+      new Map();
 
     /**
      * device's consoles environment data for diff mode
      **/
-    const diffConsolesEnvData: GenericDeviceConsolesDataEnvData = {};
-    for (const diffConsoleName of diffConsoleNames)
-      diffConsolesEnvData[diffConsoleName] = {
-        name: diffConsoleName,
-        "content-targets": {
-          media: {
-            names: [],
-          },
-        },
-      };
+    const diffConsolesEnvData: Map<ConsoleName, GenericDeviceConsoleEnvData> =
+      new Map();
 
     /**
      * device's consoles environment data for sync mode
      **/
-    const syncConsolesEnvData: GenericDeviceConsolesDataEnvData = {};
-    for (const syncConsoleName of syncConsoleNames)
-      syncConsolesEnvData[syncConsoleName] = {
-        name: syncConsoleName,
-        "content-targets": {
-          media: {
-            names: [],
-          },
-        },
-      };
+    const syncConsolesEnvData: Map<ConsoleName, GenericDeviceConsoleEnvData> =
+      new Map();
 
     /**
      * device.data["<device-name>"].consoles.media.list
@@ -214,20 +194,12 @@ const buildEnvironment = (): Environment => {
     const [consolesMediaNames, buildConsolesMediaNamesValidationError] =
       buildConsolesMediaNamesFromRawValue(
         rawConsolesMediaNames,
-        new Map(consoleNames.map((c) => [c, [...ALL_MEDIA_NAMES]])),
+        new Map(consoleNames.keys().map((c) => [c, ALL_MEDIA_NAMES_SET])),
       );
     if (buildConsolesMediaNamesValidationError)
       throw buildConsolesMediaNamesValidationError;
 
     const listConsolesMediaNames = consolesMediaNames;
-
-    for (const [
-      listConsoleName,
-      listConsoleMediaNames,
-    ] of listConsolesMediaNames)
-      if (listConsolesEnvData[listConsoleName])
-        listConsolesEnvData[listConsoleName]["content-targets"].media.names =
-          listConsoleMediaNames;
 
     /**
      * device.data["<device-name>"].consoles.media.modes.diff
@@ -241,14 +213,6 @@ const buildEnvironment = (): Environment => {
     if (buildDiffConsolesMediaNamesValidationError)
       throw buildDiffConsolesMediaNamesValidationError;
 
-    for (const [
-      diffConsoleName,
-      diffConsoleMediaNames,
-    ] of diffConsolesMediaNames)
-      if (diffConsolesEnvData[diffConsoleName])
-        diffConsolesEnvData[diffConsoleName]["content-targets"].media.names =
-          diffConsoleMediaNames;
-
     /**
      * no console-to-media-names dictionary for "sync" mode; it will directly inherit
      * from "diff" mode. "diff" mode console-to-media-names dictionary is not enforced,
@@ -257,13 +221,53 @@ const buildEnvironment = (): Environment => {
      **/
     const syncConsolesMediaNames = diffConsolesMediaNames;
 
-    for (const [
-      syncConsoleName,
-      syncConsoleMediaNames,
-    ] of syncConsolesMediaNames)
-      if (syncConsolesEnvData[syncConsoleName])
-        syncConsolesEnvData[syncConsoleName]["content-targets"].media.names =
-          syncConsoleMediaNames;
+    /**
+     * populate device's consoles environment data for list mode
+     **/
+    for (const listConsoleName of listConsoleNames) {
+      const mediaNames = listConsolesMediaNames.get(listConsoleName);
+
+      listConsolesEnvData.set(listConsoleName, {
+        name: listConsoleName,
+        "content-targets": {
+          [MEDIA]: {
+            names: typeof mediaNames === "undefined" ? new Set() : mediaNames,
+          },
+        },
+      });
+    }
+
+    /**
+     * populate device's consoles environment data for diff mode
+     **/
+    for (const diffConsoleName of diffConsoleNames) {
+      const mediaNames = diffConsolesMediaNames.get(diffConsoleName);
+
+      diffConsolesEnvData.set(diffConsoleName, {
+        name: diffConsoleName,
+        "content-targets": {
+          [MEDIA]: {
+            names: typeof mediaNames === "undefined" ? new Set() : mediaNames,
+          },
+        },
+      });
+    }
+
+    /**
+     * populate device's consoles environment data for sync mode
+     **/
+    for (const syncConsoleName of syncConsoleNames) {
+      const mediaNames = syncConsolesMediaNames.get(syncConsoleName);
+
+      syncConsolesEnvData.set(syncConsoleName, {
+        name: syncConsoleName,
+        "content-targets": {
+          [MEDIA]: {
+            names: typeof mediaNames === "undefined" ? new Set() : mediaNames,
+          },
+        },
+      });
+    }
 
     /**
      * device.data["<device-name>"]["content-targets"].names.list
@@ -395,22 +399,20 @@ const buildEnvironment = (): Environment => {
     /**
      * filtered content target names, depending on mode
      **/
-    const contentTargetNames: ContentTargetName[] =
-      buildContentTargetNamesFromModes(mode, {
-        list: listContentTargetNames,
-        diff: diffContentTargetNames,
-        sync: syncContentTargetNames,
-      });
+    const contentTargetNames = buildContentTargetNamesFromModes(mode, {
+      list: listContentTargetNames,
+      diff: diffContentTargetNames,
+      sync: syncContentTargetNames,
+    });
 
     /**
      * filtered device consoles env data, depending on mode
      **/
-    const deviceConsolesEnvData: GenericDeviceConsolesDataEnvData =
-      buildDeviceConsolesEnvDataFromModes(mode, {
-        list: listConsolesEnvData,
-        diff: diffConsolesEnvData,
-        sync: syncConsolesEnvData,
-      });
+    const deviceConsolesEnvData = buildDeviceConsolesEnvDataFromModes(mode, {
+      list: listConsolesEnvData,
+      diff: diffConsolesEnvData,
+      sync: syncConsolesEnvData,
+    });
 
     devicesData[officialDeviceName] = {
       generic: {
@@ -465,7 +467,7 @@ const buildEnvironment = (): Environment => {
   /**
    * filtered device names, depending on mode
    **/
-  const deviceNames: string[] = deviceNamesFromModes(mode, {
+  const deviceNames = deviceNamesFromModes(mode, {
     list: listDeviceNames,
     diff: diffDeviceNames,
     sync: syncDeviceNames,

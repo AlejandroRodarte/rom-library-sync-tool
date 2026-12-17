@@ -1,13 +1,19 @@
-import type { ConsoleContent } from "../../../../../types/consoles/console-content.type.js";
-import type { ConsolePaths } from "../../../../../types/consoles/console-paths.types.js";
-import type { MediaPaths } from "../../../../../types/media/media-paths.type.js";
+import type {
+  ES_DE_GAMELISTS,
+  MEDIA,
+  ROMS,
+} from "../../../../../constants/content-targets/content-target-names.constants.js";
+import type { ConsoleName } from "../../../../../types/consoles/console-name.type.js";
+import type { MediaName } from "../../../../../types/media/media-name.type.js";
 
 export interface GenericDeviceProjectDiffsFilePaths {
-  roms: {
-    consoles: Partial<ConsolePaths>; // devices/<device>/diffs/roms/<console>.diff.txt
+  [ROMS]: {
+    consoles: Map<ConsoleName, string>; // devices/<device>/diffs/roms/<console>.diff.txt
   };
-  media: { consoles: Partial<ConsoleContent<Partial<MediaPaths>>> }; // devices/<device>/diffs/media/<media-name>/<console>.diff.txt
-  "es-de-gamelists": {
-    consoles: Partial<ConsolePaths>; // devices/<device>/diffs/es-de-gamelists/<console>.diff.xml
+  [MEDIA]: {
+    consoles: Map<ConsoleName, Map<MediaName, string>>;
+  }; // devices/<device>/diffs/media/<media-name>/<console>.diff.txt
+  [ES_DE_GAMELISTS]: {
+    consoles: Map<ConsoleName, string>; // devices/<device>/diffs/es-de-gamelists/<console>.diff.xml
   };
 }

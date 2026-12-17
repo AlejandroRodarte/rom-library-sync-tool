@@ -1,4 +1,5 @@
 import type FileIOExtras from "../../../../../../classes/file-io/file-io-extras.class.js";
+import { DIFFS, FAILED } from "../../../../../../constants/devices/device-top-level-data-directory-names.constants.js";
 import {
   READ,
   READ_WRITE,
@@ -28,25 +29,25 @@ const validateSyncPaths = async (
   fileIOExtras: FileIOExtras,
 ): Promise<ValidateSyncPathsError | undefined> => {
   const projectDiffDirsValidationError = await allProjectDirsExist(
-    paths.project.diff.dirs,
+    paths.project[DIFFS].dirs,
     READ,
   );
   if (projectDiffDirsValidationError) return projectDiffDirsValidationError;
 
   const projectDiffFilesValidationError = await allProjectFilesExist(
-    paths.project.diff.files,
+    paths.project[DIFFS].files,
     READ,
   );
   if (projectDiffFilesValidationError) return projectDiffFilesValidationError;
 
   const projectFailedDirsValidationError = await allProjectDirsExist(
-    paths.project.failed.dirs,
+    paths.project[FAILED].dirs,
     READ_WRITE,
   );
   if (projectFailedDirsValidationError) return projectFailedDirsValidationError;
 
   const projectFailedFilesValidationError = await anyProjectFileExists(
-    paths.project.failed.files,
+    paths.project[FAILED].files,
     READ,
   );
   if (projectFailedFilesValidationError)

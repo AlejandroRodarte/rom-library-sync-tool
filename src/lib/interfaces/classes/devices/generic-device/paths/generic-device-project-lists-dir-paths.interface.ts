@@ -1,10 +1,15 @@
-import type { MediaPaths } from "../../../../../types/media/media-paths.type.js";
+import type {
+  ES_DE_GAMELISTS,
+  MEDIA,
+  ROMS,
+} from "../../../../../constants/content-targets/content-target-names.constants.js";
+import type { MediaName } from "../../../../../types/media/media-name.type.js";
 
 export interface GenericDeviceProjectListsDirPaths {
-  roms: string; // devices/<device>/lists/roms/
-  media: {
+  [ROMS]: string; // devices/<device>/lists/roms/
+  [MEDIA]: {
     base: string; // devices/<device>/lists/media/
-    names: Partial<MediaPaths>; // devices/<device>/lists/media/<media-name>/
+    names: Map<MediaName, string>; // devices/<device>/lists/media/<media-name>/
   };
-  "es-de-gamelists": string; // devices/<device>/lists/es-de-gamelists/
+  [ES_DE_GAMELISTS]: string; // devices/<device>/lists/es-de-gamelists/
 }

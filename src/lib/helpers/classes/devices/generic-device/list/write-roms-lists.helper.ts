@@ -1,9 +1,9 @@
+import GenericDevicePaths from "../../../../../classes/devices/generic-device-paths.class.js";
 import type FileIOExtras from "../../../../../classes/file-io/file-io-extras.class.js";
-import type { GenericDevicePaths } from "../../../../../interfaces/classes/devices/generic-device/paths/generic-device-paths.interface.js";
+import { ROMS } from "../../../../../constants/content-targets/content-target-names.constants.js";
 import logger from "../../../../../objects/logger.object.js";
 import type { Consoles } from "../../../../../types/consoles/consoles.type.js";
 import buildWriteRomsListOperations from "../build/operations/build-write-roms-list-operations.helper.js";
-import buildRomsListPaths from "../build/paths/build-roms-list-paths.helper.js";
 import validateListPaths, {
   type ValidateListPathsError,
 } from "../validate/paths/validate-list-paths.helper.js";
@@ -16,7 +16,7 @@ const writeRomsLists = async (
   consoles: Consoles,
   fileIOExtras: FileIOExtras,
 ): Promise<WriteRomsListsError | undefined> => {
-  const listPaths = buildRomsListPaths(paths);
+  const listPaths = paths.getContentTargetListPaths(ROMS);
   const ops = buildWriteRomsListOperations(paths, consoles);
 
   logger.debug(`Paths to validate: `, JSON.stringify(listPaths, undefined, 2));
@@ -46,7 +46,7 @@ const writeRomsLists = async (
     logger.warn(
       `Something went wrong while producing ROMs list file: `,
       writeError.toString(),
-      `Will skip "roms" content target (for all modes) for console ${op.names.console}.`,
+      `Will skip "${ROMS}" content target (for all modes) for console ${op.names.console}.`,
     );
 
     const konsole = consoles.get(op.names.console);

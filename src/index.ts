@@ -8,11 +8,14 @@ import {
   SYNC,
 } from "./lib/constants/modes/mode-names.constants.js";
 import type { GenericDeviceOpts } from "./lib/interfaces/classes/devices/generic-device/generic-device-opts.interface.js";
-import deviceConsolesMutateFunctions from "./lib/objects/devices/device-consoles-mutate-functions.object.js";
-import genericDevicePathsFromDeviceEnvDataBuilders from "./lib/objects/devices/generic-device-paths-from-device-env-data-builders.object.js";
+import deviceNameToConsolesMutateFnDictionary from "./lib/objects/devices/device-name-to-consoles-mutate-fn-dictionary.object.js";
+import deviceNameToAddPathsToGenericDevicePathsWithConsoleNameToMediaNamesSetDictionaryDictionary from "./lib/objects/devices/device-name-to-add-paths-to-generic-device-paths-with-console-name-to-media-names-set-dictionary-dictionary.object.js";
 import environment from "./lib/objects/environment.object.js";
 import logger from "./lib/objects/logger.object.js";
-import type { DeepPartial } from "./lib/types/deep-partial.type.js";
+import mutateConsolesUsingDefaultStrategy from "./lib/helpers/mutate/consoles/mutate-consoles-using-default-strategy.helper.js";
+import addPathsToGenericDevicePathsWithConsoleNameToMediaNamesSetDictionaryUsingDefaultStrategy from "./lib/helpers/mutate/devices/generic-device-paths/add-paths-to-generic-device-paths-with-console-name-to-media-names-set-dictionary-using-default-strategy.helper.js";
+import deviceNameToTryBuildConsoleNameFromDiffFilename from "./lib/objects/devices/device-name-to-try-build-console-name-from-diff-filename-dictionary.object.js";
+import buildConsoleNameFromDiffFilenameUsingDefaultStrategy from "./lib/helpers/build/consoles/build-console-name-from-diff-filename-using-default-strategy.helper.js";
 
 const main = async () => {
   const mode = environment.options.mode;
@@ -24,20 +27,29 @@ const main = async () => {
     const deviceData = environment.device.data[deviceName];
     if (!deviceData) continue;
 
-    const opts: DeepPartial<GenericDeviceOpts> = {};
-    if (genericDevicePathsFromDeviceEnvDataBuilders[deviceName])
-      opts.build = {
-        paths: {
-          deviceEnvDataToGenericDevicePathsFn:
-            genericDevicePathsFromDeviceEnvDataBuilders[deviceName],
-        },
-      };
-    if (deviceConsolesMutateFunctions[deviceName])
-      opts.mutate = {
+    const opts: GenericDeviceOpts = {
+      mutate: {
         consoles: {
-          fn: deviceConsolesMutateFunctions[deviceName],
+          fn:
+            deviceNameToConsolesMutateFnDictionary[deviceName] ||
+            mutateConsolesUsingDefaultStrategy,
         },
-      };
+        paths: {
+          addWithConsoleNameToMediaNamesSetDictionary:
+            deviceNameToAddPathsToGenericDevicePathsWithConsoleNameToMediaNamesSetDictionaryDictionary[
+              deviceName
+            ] ||
+            addPathsToGenericDevicePathsWithConsoleNameToMediaNamesSetDictionaryUsingDefaultStrategy,
+        },
+      },
+      build: {
+        consoles: {
+          tryBuildConsoleNameFromDiffFilename:
+            deviceNameToTryBuildConsoleNameFromDiffFilename[deviceName] ||
+            buildConsoleNameFromDiffFilenameUsingDefaultStrategy,
+        },
+      },
+    };
 
     genericDevices.push(new GenericDevice(deviceName, deviceData, opts));
   }

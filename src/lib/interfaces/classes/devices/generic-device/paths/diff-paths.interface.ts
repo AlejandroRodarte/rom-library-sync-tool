@@ -1,6 +1,11 @@
+import type {
+  DIFFS,
+  LISTS,
+} from "../../../../../constants/devices/device-top-level-data-directory-names.constants.js";
+
 export interface DiffPaths {
   project: {
-    list: { dirs: string[]; files: string[] };
-    diff: { dirs: string[] };
+    [LISTS]: { dirs: string[]; files: string[] };
+    [DIFFS]: { dirs: string[] };
   };
 }

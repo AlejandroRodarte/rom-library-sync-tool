@@ -2,6 +2,6 @@ import type { ContentTargetName } from "../../../../../types/content-targets/con
 import type { ContentTargetPaths } from "../../../../../types/content-targets/content-target-paths.type.js";
 
 export interface GenericDeviceContentTargetsEnvData {
-  names: ContentTargetName[];
+  names: ReadonlySet<ContentTargetName>;
   paths: ContentTargetPaths;
 }

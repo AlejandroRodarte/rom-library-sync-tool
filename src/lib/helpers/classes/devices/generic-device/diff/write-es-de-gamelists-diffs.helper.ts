@@ -1,8 +1,9 @@
-import type { GenericDevicePaths } from "../../../../../interfaces/classes/devices/generic-device/paths/generic-device-paths.interface.js";
+import GenericDevicePaths from "../../../../../classes/devices/generic-device-paths.class.js";
+import { ES_DE_GAMELISTS } from "../../../../../constants/content-targets/content-target-names.constants.js";
+import { DIFFS } from "../../../../../constants/devices/device-top-level-data-directory-names.constants.js";
 import logger from "../../../../../objects/logger.object.js";
 import type { Consoles } from "../../../../../types/consoles/consoles.type.js";
 import buildWriteEsDeGamelistsDiffOperations from "../build/operations/build-write-es-de-gamelists-diff-operations.helper.js";
-import buildEsDeGamelistsDiffPaths from "../build/paths/build-es-de-gamelists-diff-paths.helper.js";
 import validateDiffPaths, {
   type ValidateDiffPathsError,
 } from "../validate/paths/validate-diff-paths.helper.js";
@@ -14,7 +15,7 @@ const writeEsDeGamelistsDiffs = async (
   paths: GenericDevicePaths,
   consoles: Consoles,
 ): Promise<WriteEsDeGamelistsDiffsError | undefined> => {
-  const diffPaths = buildEsDeGamelistsDiffPaths(paths);
+  const diffPaths = paths.getContentTargetDiffPaths(ES_DE_GAMELISTS);
   const ops = buildWriteEsDeGamelistsDiffOperations(paths, consoles);
 
   logger.debug(`Paths to validate: `, JSON.stringify(diffPaths, undefined, 2));
@@ -36,7 +37,7 @@ const writeEsDeGamelistsDiffs = async (
     const writeError = await writeEsDeGamelistsDiff(op);
     if (!writeError) {
       logger.info(
-        `Successfully wrote es-de-gamelist diff file at ${op.paths.project.diff.file}.`,
+        `Successfully wrote es-de-gamelist diff file at ${op.paths.project[DIFFS].file}.`,
       );
       continue;
     }

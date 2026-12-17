@@ -1,16 +1,17 @@
 import AppValidationError from "../../../classes/errors/app-validation-error.class.js";
 import ALL_AND_NONE from "../../../constants/all-and-none.constant.js";
 import { ALL, NONE } from "../../../constants/all-none-rest.constants.js";
-import ALL_MEDIA_NAMES from "../../../constants/media/all-media-names.constant.js";
+import ALL_MEDIA_NAMES, {
+  ALL_MEDIA_NAMES_SET,
+} from "../../../constants/media/all-media-names.constant.js";
 import type { MediaName } from "../../../types/media/media-name.type.js";
 import typeGuards from "../../typescript/guards/index.js";
-import isStringArrayASubset from "../../validation/is-string-array-a-subset.helper.js";
 
 const buildMediaNamesFromRawValue = (
   rawMediaNames: string | string[],
-  validMediaNames: MediaName[] = [...ALL_MEDIA_NAMES],
-): [MediaName[], undefined] | [undefined, AppValidationError] => {
-  const mediaNames: MediaName[] = [];
+  validMediaNames: ReadonlySet<MediaName> = ALL_MEDIA_NAMES_SET,
+): [ReadonlySet<MediaName>, undefined] | [undefined, AppValidationError] => {
+  const mediaNames: Set<MediaName> = new Set();
 
   if (typeof rawMediaNames === "string") {
     if (!typeGuards.isAllOrNone(rawMediaNames))
@@ -23,7 +24,8 @@ const buildMediaNamesFromRawValue = (
 
     switch (rawMediaNames) {
       case ALL:
-        mediaNames.push(...[...validMediaNames]);
+        for (const validMediaName of validMediaNames)
+          mediaNames.add(validMediaName);
         break;
       case NONE:
         break;
@@ -37,15 +39,17 @@ const buildMediaNamesFromRawValue = (
         ),
       ];
 
-    if (!isStringArrayASubset(validMediaNames, rawMediaNames))
+    const rawMediaNamesSet: ReadonlySet<MediaName> = new Set(rawMediaNames);
+
+    if (!rawMediaNamesSet.isSubsetOf(validMediaNames))
       return [
         undefined,
         new AppValidationError(
-          `Attempted to create media name list based on the following "official list": ${validMediaNames.join(", ")}. However, the "real list" provided has elements that are NOT in the official list: ${rawMediaNames.join(", ")}. Please make the "real list" be a subset of the "official list".`,
+          `Attempted to create media name list based on the following "official list": ${validMediaNames.keys().toArray().join(", ")}. However, the "real list" provided has elements that are NOT in the official list: ${rawMediaNamesSet.keys().toArray().join(", ")}. Please make the "real list" be a subset of the "official list".`,
         ),
       ];
 
-    mediaNames.push(...[...rawMediaNames]);
+    for (const rawMediaName of rawMediaNamesSet) mediaNames.add(rawMediaName);
   }
 
   return [mediaNames, undefined];

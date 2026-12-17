@@ -1,9 +1,9 @@
+import GenericDevicePaths from "../../../../../classes/devices/generic-device-paths.class.js";
 import type FileIOExtras from "../../../../../classes/file-io/file-io-extras.class.js";
-import type { GenericDevicePaths } from "../../../../../interfaces/classes/devices/generic-device/paths/generic-device-paths.interface.js";
+import { ROMS } from "../../../../../constants/content-targets/content-target-names.constants.js";
 import logger from "../../../../../objects/logger.object.js";
 import type { Consoles } from "../../../../../types/consoles/consoles.type.js";
 import buildSyncRomsOperations from "../build/operations/build-sync-roms-operations.helper.js";
-import buildRomsSyncPaths from "../build/paths/build-roms-sync-paths.helper.js";
 import validateSyncPaths, {
   type ValidateSyncPathsError,
 } from "../validate/paths/validate-sync-paths.helper.js";
@@ -16,7 +16,7 @@ const syncRoms = async (
   consoles: Consoles,
   fileIOExtras: FileIOExtras,
 ): Promise<SyncRomsError | undefined> => {
-  const syncPaths = buildRomsSyncPaths(paths);
+  const syncPaths = paths.getContentTargetSyncPaths(ROMS);
   logger.debug(`Paths to validate: `, JSON.stringify(syncPaths, undefined, 2));
 
   const pathsValidationError = await validateSyncPaths(syncPaths, fileIOExtras);
@@ -46,7 +46,7 @@ const syncRoms = async (
     logger.warn(
       `Something went wrong while synchronizing: `,
       syncError.toString(),
-      `Will skip "roms" content target for console ${op.console.name} on all modes going forward.`,
+      `Will skip "${ROMS}" content target for console ${op.console.name} on all modes going forward.`,
     );
 
     const konsole = consoles.get(op.console.name);

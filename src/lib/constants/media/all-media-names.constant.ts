@@ -26,4 +26,8 @@ const ALL_MEDIA_NAMES = [
   VIDEOS,
 ] as const;
 
+export const ALL_MEDIA_NAMES_SET: ReadonlySet<
+  (typeof ALL_MEDIA_NAMES)[number]
+> = new Set(ALL_MEDIA_NAMES);
+
 export default ALL_MEDIA_NAMES;

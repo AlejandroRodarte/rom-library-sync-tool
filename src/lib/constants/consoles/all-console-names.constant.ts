@@ -56,4 +56,8 @@ const ALL_CONSOLE_NAMES = [
   MAME,
 ] as const;
 
+export const ALL_CONSOLE_NAMES_SET: ReadonlySet<
+  (typeof ALL_CONSOLE_NAMES)[number]
+> = new Set(ALL_CONSOLE_NAMES);
+
 export default ALL_CONSOLE_NAMES;

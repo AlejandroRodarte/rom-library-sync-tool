@@ -3,6 +3,6 @@ import type { MediaName } from "../../../../../types/media/media-name.type.js";
 
 export interface GenericDeviceConsoleContentTargetsEnvData {
   [MEDIA]: {
-    names: MediaName[];
+    names: ReadonlySet<MediaName>;
   };
 }

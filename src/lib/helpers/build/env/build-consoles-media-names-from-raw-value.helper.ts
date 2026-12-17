@@ -7,18 +7,19 @@ import buildMediaNamesFromRawValue from "./build-media-names-from-raw-value.help
 import { ALL, NONE, REST } from "../../../constants/all-none-rest.constants.js";
 import type { ConsoleName } from "../../../types/consoles/console-name.type.js";
 import ALL_CONSOLE_NAMES from "../../../constants/consoles/all-console-names.constant.js";
-import ALL_MEDIA_NAMES from "../../../constants/media/all-media-names.constant.js";
-import isStringArrayASubset from "../../validation/is-string-array-a-subset.helper.js";
+import { ALL_MEDIA_NAMES_SET } from "../../../constants/media/all-media-names.constant.js";
 
 const buildConsolesMediaNamesFromRawValue = (
   rawValue: RawConsolesMediaNames,
   validConsolesMediaNames: ConsolesMediaNames = new Map(
-    [...ALL_CONSOLE_NAMES].map((c) => [c, [...ALL_MEDIA_NAMES]]),
+    ALL_CONSOLE_NAMES.map((c) => [c, new Set(ALL_MEDIA_NAMES_SET)]),
   ),
 ): [ConsolesMediaNames, undefined] | [undefined, AppValidationError] => {
   let consolesMediaNames: ConsolesMediaNames = new Map();
 
-  const validConsoleNamesSet = new Set(validConsolesMediaNames.keys());
+  const validConsoleNamesSet: ReadonlySet<ConsoleName> = new Set(
+    validConsolesMediaNames.keys(),
+  );
   const processedConsoleNamesSet = new Set<ConsoleName>();
 
   let finished = false;
@@ -140,11 +141,11 @@ const buildConsolesMediaNamesFromRawValue = (
         ),
       ];
 
-    if (!isStringArrayASubset(validConsoleMediaNames, consoleMediaNames))
+    if (!consoleMediaNames.isSubsetOf(validConsoleMediaNames))
       return [
         undefined,
         new AppValidationError(
-          `Console ${consoleName} has media names ${consoleMediaNames.join(", ")} in the output list. However, the "valid" media names list for such console is ${validConsoleMediaNames.join(", ")}. Please make sure the "output list" be a subset of the "valid list".`,
+          `Console ${consoleName} has media names ${consoleMediaNames.keys().toArray().join(", ")} in the output list. However, the "valid" media names list for such console is ${validConsoleMediaNames.keys().toArray().join(", ")}. Please make sure the "output list" be a subset of the "valid list".`,
         ),
       ];
   }

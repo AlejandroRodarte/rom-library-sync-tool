@@ -1,9 +1,9 @@
+import type GenericDevicePaths from "../../../../../classes/devices/generic-device-paths.class.js";
 import type FileIOExtras from "../../../../../classes/file-io/file-io-extras.class.js";
-import type { GenericDevicePaths } from "../../../../../interfaces/classes/devices/generic-device/paths/generic-device-paths.interface.js";
+import { MEDIA } from "../../../../../constants/content-targets/content-target-names.constants.js";
 import logger from "../../../../../objects/logger.object.js";
 import type { Consoles } from "../../../../../types/consoles/consoles.type.js";
 import buildSyncMediaOperations from "../build/operations/build-sync-media-operations.helper.js";
-import buildMediaSyncPaths from "../build/paths/build-media-sync-paths.helper.js";
 import validateSyncPaths, {
   type ValidateSyncPathsError,
 } from "../validate/paths/validate-sync-paths.helper.js";
@@ -16,7 +16,7 @@ const syncMedia = async (
   consoles: Consoles,
   fileIOExtras: FileIOExtras,
 ): Promise<SyncMediaError | undefined> => {
-  const syncPaths = buildMediaSyncPaths(paths);
+  const syncPaths = paths.getContentTargetSyncPaths(MEDIA);
   logger.debug(`Paths to validate: `, JSON.stringify(syncPaths, undefined, 2));
 
   const pathsValidationError = await validateSyncPaths(syncPaths, fileIOExtras);

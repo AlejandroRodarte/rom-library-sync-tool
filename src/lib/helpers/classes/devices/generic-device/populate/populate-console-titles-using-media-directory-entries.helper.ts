@@ -50,25 +50,26 @@ const populateConsoleTitlesUsingMediaDirectoryEntries = async (
         if (lsEntry.is.link) continue;
 
         const filename = lsEntry.name;
-        const { basename, extension } =
-          buildBasenameAndExtensionFromFilename(filename);
-        if (extension === null) continue;
+        const mediaEntryType: MediaEntry["type"] = lsEntry.is.file ? FILE : DIR;
 
-        const mediaEntryType: MediaEntry["type"] = lsEntry.is.file
-          ? FILE
-          : lsEntry.is.dir
-            ? DIR
-            : FILE;
-
+        let basename: string;
+        let extension: string | null = null;
         let newMediaEntry: MediaEntry;
 
         switch (mediaEntryType) {
-          case FILE:
+          case FILE: {
+            const buildResult = buildBasenameAndExtensionFromFilename(filename);
+            basename = buildResult.basename;
+            extension = buildResult.extension;
+            if (extension === null) continue;
             newMediaEntry = { type: FILE, file: { type: extension } };
             break;
-          case DIR:
+          }
+          case DIR: {
+            basename = filename;
+            extension = null;
             newMediaEntry = { type: DIR };
-            break;
+          }
         }
 
         const game = konsole.getGame(basename);

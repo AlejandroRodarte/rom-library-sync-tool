@@ -22,7 +22,7 @@ import isConsoleNameAllNoneOrRest from "./is-console-name-all-none-or-rest.helpe
 import isConsoleNameAllNoneOrRestList from "./is-console-name-all-none-or-rest-list.helper.js";
 import isNone from "./is-none.helper.js";
 import isRomTitleNameBuildStrategy from "./is-title-name-build-strategy.helper.js";
-import isRomLanguage from "./is-game-language.helper.js";
+import isGameLanguage from "./is-game-language.helper.js";
 
 const typeGuards = {
   isErrnoException,
@@ -49,7 +49,7 @@ const typeGuards = {
   isConsoleNameAllNoneOrRestList,
   isNone,
   isRomTitleNameBuildStrategy,
-  isRomLanguage,
+  isRomLanguage: isGameLanguage,
 };
 
 export default typeGuards;

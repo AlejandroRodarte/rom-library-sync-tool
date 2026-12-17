@@ -10,6 +10,7 @@ import {
   ROM_FILENAME,
 } from "../../../../../constants/titles/title-name-build-strategies.constants.js";
 import databasePaths from "../../../../../objects/database-paths.object.js";
+import dbEsDeGamelistItemFields from "../../../../../objects/es-de-gamelists/db-es-de-gamelist-item-fields.object.js";
 import type { Consoles } from "../../../../../types/consoles/consoles.type.js";
 import type { TitleNameBuildStrategy } from "../../../../../types/titles/title-name-build-strategy.type.js";
 import buildBasenameAndExtensionFromFilename from "../../../../build/fs/build-basename-and-extension-from-filename.helper.js";
@@ -88,17 +89,10 @@ const populateConsoleTitlesUsingGamelistXmlNodes = async (
       }
 
       const buildEsDeGamelistEntryResult =
-        buildEsDeGamelistEntryFromGamelistChildXmlNode(gameXmlNode, [
-          "path",
-          "name",
-          "desc",
-          "genre",
-          "rating",
-          "players",
-          "developer",
-          "publisher",
-          "releasedate",
-        ]);
+        buildEsDeGamelistEntryFromGamelistChildXmlNode(
+          gameXmlNode,
+          dbEsDeGamelistItemFields,
+        );
       if (typeof buildEsDeGamelistEntryResult === "undefined") continue;
 
       const [, esDeGamelistItem] = buildEsDeGamelistEntryResult;
@@ -138,17 +132,10 @@ const populateConsoleTitlesUsingGamelistXmlNodes = async (
       }
 
       const buildEsDeGamelistEntryResult =
-        buildEsDeGamelistEntryFromGamelistChildXmlNode(folderXmlNode, [
-          "path",
-          "name",
-          "desc",
-          "genre",
-          "rating",
-          "players",
-          "developer",
-          "publisher",
-          "releasedate",
-        ]);
+        buildEsDeGamelistEntryFromGamelistChildXmlNode(
+          folderXmlNode,
+          dbEsDeGamelistItemFields,
+        );
       if (typeof buildEsDeGamelistEntryResult === "undefined") continue;
 
       const [, esDeGamelistItem] = buildEsDeGamelistEntryResult;

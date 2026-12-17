@@ -1,7 +1,12 @@
+import type {
+  DIFFS,
+  FAILED,
+} from "../../../../../constants/devices/device-top-level-data-directory-names.constants.js";
+
 export interface SyncPaths {
   project: {
-    diff: { dirs: string[]; files: string[] };
-    failed: { dirs: string[]; files: string[] };
+    [DIFFS]: { dirs: string[]; files: string[] };
+    [FAILED]: { dirs: string[]; files: string[] };
   };
   device: {
     dirs: string[];

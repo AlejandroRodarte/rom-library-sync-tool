@@ -1,16 +1,17 @@
 import AppValidationError from "../../../classes/errors/app-validation-error.class.js";
 import ALL_AND_NONE from "../../../constants/all-and-none.constant.js";
 import { ALL, NONE } from "../../../constants/all-none-rest.constants.js";
-import ALL_CONSOLE_NAMES from "../../../constants/consoles/all-console-names.constant.js";
+import ALL_CONSOLE_NAMES, {
+  ALL_CONSOLE_NAMES_SET,
+} from "../../../constants/consoles/all-console-names.constant.js";
 import type { ConsoleName } from "../../../types/consoles/console-name.type.js";
 import typeGuards from "../../typescript/guards/index.js";
-import isStringArrayASubset from "../../validation/is-string-array-a-subset.helper.js";
 
 const buildConsoleNamesFromRawValue = (
   rawConsoleNames: string | string[],
-  validConsoleNames: ConsoleName[] = [...ALL_CONSOLE_NAMES],
-): [ConsoleName[], undefined] | [undefined, AppValidationError] => {
-  const consoleNames: ConsoleName[] = [];
+  validConsoleNames: ReadonlySet<ConsoleName> = ALL_CONSOLE_NAMES_SET,
+): [ReadonlySet<ConsoleName>, undefined] | [undefined, AppValidationError] => {
+  const consoleNames: Set<ConsoleName> = new Set();
 
   if (typeof rawConsoleNames === "string") {
     if (!typeGuards.isAllOrNone(rawConsoleNames))
@@ -23,7 +24,8 @@ const buildConsoleNamesFromRawValue = (
 
     switch (rawConsoleNames) {
       case ALL:
-        consoleNames.push(...[...validConsoleNames]);
+        for (const validConsoleName of validConsoleNames)
+          consoleNames.add(validConsoleName);
         break;
       case NONE:
         break;
@@ -37,15 +39,20 @@ const buildConsoleNamesFromRawValue = (
         ),
       ];
 
-    if (!isStringArrayASubset(validConsoleNames, rawConsoleNames))
+    const rawConsoleNamesSet: ReadonlySet<ConsoleName> = new Set(
+      rawConsoleNames,
+    );
+
+    if (!rawConsoleNamesSet.isSubsetOf(validConsoleNames))
       return [
         undefined,
         new AppValidationError(
-          `Tried to build a console name list based on the following "official list": ${validConsoleNames.join(", ")}. However, the real list has console names that are NOT part of the official list: ${rawConsoleNames.join(", ")}. Please make sure that the "real list" is a subset of the "official list".`,
+          `Tried to build a console name list based on the following "official list": ${validConsoleNames.keys().toArray().join(", ")}. However, the real list has console names that are NOT part of the official list: ${rawConsoleNamesSet.keys().toArray().join(", ")}. Please make sure that the "real list" is a subset of the "official list".`,
         ),
       ];
 
-    consoleNames.push(...[...rawConsoleNames]);
+    for (const rawConsoleName of rawConsoleNamesSet)
+      consoleNames.add(rawConsoleName);
   }
 
   return [consoleNames, undefined];

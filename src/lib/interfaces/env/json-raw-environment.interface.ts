@@ -39,7 +39,7 @@ export interface JsonRawEnvironment {
         };
         consoles: {
           names: {
-            list: string[];
+            list: string | string[];
             modes: {
               diff: string | string[];
               sync: string | string[];
@@ -54,7 +54,7 @@ export interface JsonRawEnvironment {
         };
         "content-targets": {
           names: {
-            list: string[];
+            list: string | string[];
             modes: {
               list: string | string[];
               diff: string | string[];

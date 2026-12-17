@@ -1,4 +1,5 @@
 import AppFailedContentExistsError from "../../../../../classes/errors/app-failed-content-exists.error.class.js";
+import { DIFFS, FAILED } from "../../../../../constants/devices/device-top-level-data-directory-names.constants.js";
 import type { SyncMediaOperation } from "../../../../../interfaces/classes/devices/generic-device/operations/sync-media-operation.interface.js";
 import type { FileIO } from "../../../../../interfaces/file-io.interface.js";
 import logger from "../../../../../objects/logger.object.js";
@@ -37,13 +38,13 @@ const syncConsoleMediaName = async (
   fileIO: FileIO,
 ): Promise<SyncConsoleMediaNameError | undefined> => {
   const [failedFileHandle, failedFileError] = await fsExtras.openFileForWriting(
-    op.paths.project.failed.file,
+    op.paths.project[FAILED].file,
     { overwrite: false },
   );
   if (failedFileError) return failedFileError;
 
   const [diffLines, diffReadError] = await fsExtras.readUTF8Lines(
-    op.paths.project.diff.file,
+    op.paths.project[DIFFS].file,
   );
   if (diffReadError) return diffReadError;
 
@@ -82,16 +83,16 @@ const syncConsoleMediaName = async (
 
   if (failedDiffLines.length === 0) {
     logger.info(
-      `No failures occured during synchronization. Deleting empty failed file at ${op.paths.project.failed.file}.`,
+      `No failures occured during synchronization. Deleting empty failed file at ${op.paths.project[FAILED].file}.`,
     );
     await failedFileHandle.close();
-    const unlinkError = await fsExtras.unlink(op.paths.project.failed.file);
+    const unlinkError = await fsExtras.unlink(op.paths.project[FAILED].file);
     if (unlinkError) return unlinkError;
     return undefined;
   }
 
   logger.warn(
-    `Failures that occured during synchronization: ${failedDiffLines.length}. Will write them into failed file at ${op.paths.project.failed.file}.`,
+    `Failures that occured during synchronization: ${failedDiffLines.length}. Will write them into failed file at ${op.paths.project[FAILED].file}.`,
   );
 
   const writeFailedLinesError = await fsExtras.writeLines(
@@ -108,7 +109,7 @@ const syncConsoleMediaName = async (
   await failedFileHandle.close();
 
   return new AppFailedContentExistsError(
-    `Console-media combo ${op.console.name}-${op.media.name} failed to synchronize some of its content. Please check for file at ${op.paths.project.failed.file} to know what exactly failed to synchronize.`,
+    `Console-media combo ${op.console.name}-${op.media.name} failed to synchronize some of its content. Please check for file at ${op.paths.project[FAILED].file} to know what exactly failed to synchronize.`,
   );
 };
 

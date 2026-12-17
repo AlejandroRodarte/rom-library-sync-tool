@@ -1,3 +1,4 @@
+import { DIFFS, LISTS } from "../../../../../constants/devices/device-top-level-data-directory-names.constants.js";
 import DIFF_LINE_SEPARATOR from "../../../../../constants/diff-line-separator.constant.js";
 import { DIR, FILE } from "../../../../../constants/fs/fs-types.constants.js";
 import {
@@ -29,12 +30,12 @@ export type WriteMediaNameDiff =
 
 const writeMediaNameDiff = async (op: WriteMediaNameDiffOperation) => {
   const [oldFilenames, listFileReadError] = await fsExtras.readUTF8Lines(
-    op.paths.project.list.file,
+    op.paths.project[LISTS].file,
   );
   if (listFileReadError) return listFileReadError;
 
   const [diffFileHandle, diffFileOpenError] = await fsExtras.openFileForWriting(
-    op.paths.project.diff.file,
+    op.paths.project[DIFFS].file,
     { overwrite: true },
   );
   if (diffFileOpenError) return diffFileOpenError;

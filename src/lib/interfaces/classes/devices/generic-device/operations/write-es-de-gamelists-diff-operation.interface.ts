@@ -1,13 +1,17 @@
+import type {
+  DIFFS,
+  LISTS,
+} from "../../../../../constants/devices/device-top-level-data-directory-names.constants.js";
 import type { ConsoleName } from "../../../../../types/consoles/console-name.type.js";
 import type { EsDeGamelistItem } from "../../../../../types/es-de-gamelists/es-de-gamelist-item.type.js";
 
 export interface WriteEsDeGamelistsDiffOperation {
   paths: {
     project: {
-      list: {
+      [LISTS]: {
         file: string;
       };
-      diff: {
+      [DIFFS]: {
         file: string;
       };
     };
