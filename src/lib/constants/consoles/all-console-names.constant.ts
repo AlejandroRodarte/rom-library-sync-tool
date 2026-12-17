@@ -25,6 +25,7 @@ import {
   MICROSOFT_MSX2,
   COMMODORE_64,
   MAME,
+  NINTENDO_SWITCH,
 } from "./console-names.constants.js";
 
 const ALL_CONSOLE_NAMES = [
@@ -54,6 +55,7 @@ const ALL_CONSOLE_NAMES = [
   MICROSOFT_MSX2,
   COMMODORE_64,
   MAME,
+  NINTENDO_SWITCH,
 ] as const;
 
 export const ALL_CONSOLE_NAMES_SET: ReadonlySet<
