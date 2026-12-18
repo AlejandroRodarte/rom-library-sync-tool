@@ -5,16 +5,23 @@ import {
   NINTENDO_WII,
   SONY_PLAYSTATION_PORTABLE,
 } from "../../constants/consoles/console-names.constants.js";
+import {
+  COVERS,
+  FANART,
+  MARQUEES,
+  PHYSICAL_MEDIA,
+  TITLE_SCREENS,
+} from "../../constants/media/media-names.constants.js";
 import mutateConsolesUsingDefaultStrategy from "../../helpers/mutate/consoles/mutate-consoles-using-default-strategy.helper.js";
 import mutateTitlesByName from "../../helpers/mutate/titles/mutate-titles-by-name.helper.js";
 import type { ConsolesMutateFn } from "../../types/consoles/consoles-mutate-fn.type.js";
 
 const steamArtworkTitleMutation = (title: Title) => {
-  title.addMediaName("covers");
-  title.addMediaName("fanart");
-  title.addMediaName("titlescreens");
-  title.addMediaName("physicalmedia");
-  title.addMediaName("marquees");
+  title.addMediaName(COVERS);
+  title.addMediaName(FANART);
+  title.addMediaName(TITLE_SCREENS);
+  title.addMediaName(PHYSICAL_MEDIA);
+  title.addMediaName(MARQUEES);
 };
 
 const deviceNameToConsolesMutateFnDictionary: {
