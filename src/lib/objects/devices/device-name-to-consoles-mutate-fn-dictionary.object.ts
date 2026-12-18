@@ -14,6 +14,7 @@ const steamArtworkTitleMutation = (title: Title) => {
   title.addMediaName("fanart");
   title.addMediaName("titlescreens");
   title.addMediaName("physicalmedia");
+  title.addMediaName("marquees");
 };
 
 const deviceNameToConsolesMutateFnDictionary: {
@@ -29,10 +30,11 @@ const deviceNameToConsolesMutateFnDictionary: {
           mutateTitlesByName(
             konsole.titles,
             new Map(
-              ["Advance Wars", "Mario vs. Donkey Kong"].map((titleName) => [
-                titleName,
-                steamArtworkTitleMutation,
-              ]),
+              [
+                "Advance Wars",
+                "Mario vs. Donkey Kong",
+                "Super Mario Advance",
+              ].map((titleName) => [titleName, steamArtworkTitleMutation]),
             ),
           );
           break;
