@@ -15,6 +15,7 @@ import type {
   GetMethodError,
   ConnectMethodError,
   DisconnectMethodError,
+  LsMethodOpts,
 } from "../../interfaces/file-io.interface.js";
 import exists from "../../helpers/extras/fs/exists.helper.js";
 import ls from "../../helpers/extras/fs/ls.helper.js";
@@ -59,9 +60,16 @@ class Fs implements FileIO {
 
   ls: (
     dirPath: string,
+    opts?: LsMethodOpts,
   ) => Promise<[FileIOLsEntry[], undefined] | [undefined, LsMethodError]> =
-    async (dirPath: string) => {
-      return await fsExtras.ls(dirPath);
+    async (dirPath: string, opts?: LsMethodOpts) => {
+      const lsOpts: Required<LsMethodOpts> = {
+        maxDepth: 1,
+      };
+
+      if (opts?.maxDepth) lsOpts.maxDepth = opts.maxDepth;
+
+      return await fsExtras.ls(dirPath, lsOpts);
     };
 
   get: (

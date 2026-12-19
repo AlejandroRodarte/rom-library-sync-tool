@@ -93,6 +93,10 @@ export interface GetMethodOpts {
   overwrite?: boolean;
 }
 
+export interface LsMethodOpts {
+  maxDepth?: number;
+}
+
 export interface AddFilePayloadOpts {
   overwrite?: boolean;
 }
@@ -146,6 +150,7 @@ export interface FileIO {
 
   ls: (
     dirPath: string,
+    opts?: LsMethodOpts,
   ) => Promise<[FileIOLsEntry[], undefined] | [undefined, LsMethodError]>;
 
   get: (

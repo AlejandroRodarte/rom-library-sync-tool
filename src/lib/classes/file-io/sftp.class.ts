@@ -17,6 +17,7 @@ import type {
   GetMethodOpts,
   ConnectMethodError,
   DisconnectMethodError,
+  LsMethodOpts,
 } from "../../interfaces/file-io.interface.js";
 import type { FileOrDir } from "../../types/file-or-dir.type.js";
 import type { FsType } from "../../types/fs-type.type.js";
@@ -40,9 +41,16 @@ class Sftp implements FileIO {
 
   ls: (
     dirPath: string,
+    opts?: LsMethodOpts,
   ) => Promise<[FileIOLsEntry[], undefined] | [undefined, LsMethodError]> =
-    async (dirPath: string) => {
-      return await this._client.ls(dirPath);
+    async (dirPath: string, opts?: LsMethodOpts) => {
+      const lsOpts: Required<LsMethodOpts> = {
+        maxDepth: 1,
+      };
+
+      if (opts?.maxDepth) lsOpts.maxDepth = opts.maxDepth;
+
+      return await this._client.ls(dirPath, lsOpts);
     };
 
   get: (
