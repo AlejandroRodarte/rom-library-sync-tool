@@ -9,7 +9,10 @@ import type { ConsolePaths } from "../types/consoles/console-paths.types.js";
 import ALL_MEDIA_NAMES from "../constants/media/all-media-names.constant.js";
 import type { ConsoleContent } from "../types/consoles/console-content.type.js";
 import type { MediaPaths } from "../types/media/media-paths.type.js";
-import { NINTENDO_WII_U } from "../constants/consoles/console-names.constants.js";
+import {
+  NINTENDO_SWITCH,
+  NINTENDO_WII_U,
+} from "../constants/consoles/console-names.constants.js";
 import allExist, {
   type AllExistError,
   type AllExistFalseResult,
@@ -18,7 +21,13 @@ import type { PathAccessItem } from "../interfaces/paths/path-access-item.interf
 import { DIR, FILE } from "../constants/fs/fs-types.constants.js";
 import { READ } from "../constants/rights/rights.constants.js";
 import ALL_CONTENT_TARGET_NAMES from "../constants/content-targets/all-content-target-names.constant.js";
-import { ES_DE_GAMELISTS, MEDIA, ROMS } from "../constants/content-targets/content-target-names.constants.js";
+import {
+  DLCS,
+  ES_DE_GAMELISTS,
+  MEDIA,
+  ROMS,
+  UPDATES,
+} from "../constants/content-targets/content-target-names.constants.js";
 
 export type ValidateMethodError = AllExistError | AllExistFalseResult["error"];
 
@@ -149,6 +158,24 @@ class DatabasePaths {
               path.join(environment.database.paths[ES_DE_GAMELISTS], c),
             ]),
           ) as ConsolePaths,
+        },
+        [UPDATES]: {
+          base: environment.database.paths[UPDATES],
+          consoles: {
+            [NINTENDO_SWITCH]: path.join(
+              environment.database.paths[UPDATES],
+              NINTENDO_SWITCH,
+            ),
+          },
+        },
+        [DLCS]: {
+          base: environment.database.paths[DLCS],
+          consoles: {
+            [NINTENDO_SWITCH]: path.join(
+              environment.database.paths[DLCS],
+              NINTENDO_SWITCH,
+            ),
+          },
         },
       },
       files: {

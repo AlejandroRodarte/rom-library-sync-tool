@@ -4,9 +4,11 @@ import type { ConsoleName } from "../../../../types/consoles/console-name.type.j
 import type { MediaName } from "../../../../types/media/media-name.type.js";
 import { NINTENDO_WII_U } from "../../../../constants/consoles/console-names.constants.js";
 import {
+  DLCS,
   ES_DE_GAMELISTS,
   MEDIA,
   ROMS,
+  UPDATES,
 } from "../../../../constants/content-targets/content-target-names.constants.js";
 import {
   DIFFS,
@@ -14,6 +16,8 @@ import {
   LISTS,
 } from "../../../../constants/devices/device-top-level-data-directory-names.constants.js";
 import DEVICE_TOP_LEVEL_DATA_DIRECTORY_NAME_TO_DEVICE_OUTPUT_FILE_SUFFIX_DICTIONARY from "../../../../constants/devices/device-top-level-data-directory-name-to-device-output-file-suffix-dictionary.constant.js";
+import isUpdatesConsoleName from "../../../typescript/guards/is-updates-console.name.helper.js";
+import isDlcsConsoleName from "../../../typescript/guards/is-dlcs-console.name.helper.js";
 
 const addPathsToGenericDevicePathsWithConsoleNameToMediaNamesSetDictionaryUsingDefaultStrategy =
   (
@@ -65,6 +69,36 @@ const addPathsToGenericDevicePathsWithConsoleNameToMediaNamesSetDictionaryUsingD
         type: ES_DE_GAMELISTS,
         payload: {},
       });
+    const projectListsUpdatesBaseDirpath =
+      genericDevicePaths.getProjectContentTargetDirpath(LISTS, {
+        type: UPDATES,
+        payload: {},
+      });
+    const projectDiffsUpdatesBaseDirpath =
+      genericDevicePaths.getProjectContentTargetDirpath(DIFFS, {
+        type: UPDATES,
+        payload: {},
+      });
+    const projectFailedUpdatesBaseDirpath =
+      genericDevicePaths.getProjectContentTargetDirpath(FAILED, {
+        type: UPDATES,
+        payload: {},
+      });
+    const projectListsDlcsBaseDirpath =
+      genericDevicePaths.getProjectContentTargetDirpath(LISTS, {
+        type: DLCS,
+        payload: {},
+      });
+    const projectDiffsDlcsBaseDirpath =
+      genericDevicePaths.getProjectContentTargetDirpath(DIFFS, {
+        type: DLCS,
+        payload: {},
+      });
+    const projectFailedDlcsBaseDirpath =
+      genericDevicePaths.getProjectContentTargetDirpath(FAILED, {
+        type: DLCS,
+        payload: {},
+      });
 
     const contentTargetRomsBaseDirpath =
       genericDevicePaths.getContentTargetDirpath({
@@ -76,9 +110,19 @@ const addPathsToGenericDevicePathsWithConsoleNameToMediaNamesSetDictionaryUsingD
         type: MEDIA,
         payload: { consoleName: "base", mediaName: null },
       });
-    const contentTargetEsDeGamelistBaseDirpath =
+    const contentTargetEsDeGamelistsBaseDirpath =
       genericDevicePaths.getContentTargetDirpath({
         type: ES_DE_GAMELISTS,
+        payload: { consoleName: "base" },
+      });
+    const contentTargetUpdatesBaseDirpath =
+      genericDevicePaths.getContentTargetDirpath({
+        type: UPDATES,
+        payload: { consoleName: "base" },
+      });
+    const contentTargetDlcsBaseDirpath =
+      genericDevicePaths.getContentTargetDirpath({
+        type: DLCS,
         payload: { consoleName: "base" },
       });
 
@@ -92,9 +136,17 @@ const addPathsToGenericDevicePathsWithConsoleNameToMediaNamesSetDictionaryUsingD
       !projectListsEsDeGamelistsBaseDirpath ||
       !projectDiffsEsDeGamediffsBaseDirpath ||
       !projectFailedEsDeGamefailedBaseDirpath ||
+      !projectListsUpdatesBaseDirpath ||
+      !projectDiffsUpdatesBaseDirpath ||
+      !projectFailedUpdatesBaseDirpath ||
+      !projectListsDlcsBaseDirpath ||
+      !projectDiffsDlcsBaseDirpath ||
+      !projectFailedDlcsBaseDirpath ||
       !contentTargetRomsBaseDirpath ||
       !contentTargetMediaBaseDirpath ||
-      !contentTargetEsDeGamelistBaseDirpath
+      !contentTargetEsDeGamelistsBaseDirpath ||
+      !contentTargetUpdatesBaseDirpath ||
+      !contentTargetDlcsBaseDirpath
     )
       return;
 
@@ -106,43 +158,43 @@ const addPathsToGenericDevicePathsWithConsoleNameToMediaNamesSetDictionaryUsingD
       }, new Set());
 
     for (const mediaName of allMediaNames) {
-      genericDevicePaths.addProjectMediaNameDirpath(
+      genericDevicePaths.addProjectContentTargetDirpath(
         LISTS,
-        mediaName,
+        { type: MEDIA, payload: { mediaName } },
         path.join(projectListsMediaBaseDirpath, mediaName),
       );
-      genericDevicePaths.addProjectMediaNameDirpath(
+      genericDevicePaths.addProjectContentTargetDirpath(
         DIFFS,
-        mediaName,
+        { type: MEDIA, payload: { mediaName } },
         path.join(projectDiffsMediaBaseDirpath, mediaName),
       );
-      genericDevicePaths.addProjectMediaNameDirpath(
+      genericDevicePaths.addProjectContentTargetDirpath(
         FAILED,
-        mediaName,
+        { type: MEDIA, payload: { mediaName } },
         path.join(projectFailedMediaBaseDirpath, mediaName),
       );
     }
 
     for (const [consoleName, mediaNames] of dictionary) {
-      genericDevicePaths.addProjectRomsConsoleFilepath(
+      genericDevicePaths.addProjectContentTargetFilepath(
         LISTS,
-        consoleName,
+        { type: ROMS, payload: { consoleName } },
         path.join(
           projectListsRomsBaseDirpath,
           `${consoleName}.${DEVICE_TOP_LEVEL_DATA_DIRECTORY_NAME_TO_DEVICE_OUTPUT_FILE_SUFFIX_DICTIONARY[LISTS]}.txt`,
         ),
       );
-      genericDevicePaths.addProjectRomsConsoleFilepath(
+      genericDevicePaths.addProjectContentTargetFilepath(
         DIFFS,
-        consoleName,
+        { type: ROMS, payload: { consoleName } },
         path.join(
           projectDiffsRomsBaseDirpath,
           `${consoleName}.${DEVICE_TOP_LEVEL_DATA_DIRECTORY_NAME_TO_DEVICE_OUTPUT_FILE_SUFFIX_DICTIONARY[DIFFS]}.txt`,
         ),
       );
-      genericDevicePaths.addProjectRomsConsoleFilepath(
+      genericDevicePaths.addProjectContentTargetFilepath(
         FAILED,
-        consoleName,
+        { type: ROMS, payload: { consoleName } },
         path.join(
           projectFailedRomsBaseDirpath,
           `${consoleName}.${DEVICE_TOP_LEVEL_DATA_DIRECTORY_NAME_TO_DEVICE_OUTPUT_FILE_SUFFIX_DICTIONARY[FAILED]}.txt`,
@@ -150,30 +202,27 @@ const addPathsToGenericDevicePathsWithConsoleNameToMediaNamesSetDictionaryUsingD
       );
 
       for (const mediaName of mediaNames) {
-        genericDevicePaths.addProjectMediaConsoleMediaNameFilepath(
+        genericDevicePaths.addProjectContentTargetFilepath(
           LISTS,
-          consoleName,
-          mediaName,
+          { type: MEDIA, payload: { consoleName, mediaName } },
           path.join(
             projectListsMediaBaseDirpath,
             mediaName,
             `${consoleName}.${DEVICE_TOP_LEVEL_DATA_DIRECTORY_NAME_TO_DEVICE_OUTPUT_FILE_SUFFIX_DICTIONARY[LISTS]}.txt`,
           ),
         );
-        genericDevicePaths.addProjectMediaConsoleMediaNameFilepath(
+        genericDevicePaths.addProjectContentTargetFilepath(
           DIFFS,
-          consoleName,
-          mediaName,
+          { type: MEDIA, payload: { consoleName, mediaName } },
           path.join(
             projectDiffsMediaBaseDirpath,
             mediaName,
             `${consoleName}.${DEVICE_TOP_LEVEL_DATA_DIRECTORY_NAME_TO_DEVICE_OUTPUT_FILE_SUFFIX_DICTIONARY[DIFFS]}.txt`,
           ),
         );
-        genericDevicePaths.addProjectMediaConsoleMediaNameFilepath(
+        genericDevicePaths.addProjectContentTargetFilepath(
           FAILED,
-          consoleName,
-          mediaName,
+          { type: MEDIA, payload: { consoleName, mediaName } },
           path.join(
             projectFailedMediaBaseDirpath,
             mediaName,
@@ -182,30 +231,84 @@ const addPathsToGenericDevicePathsWithConsoleNameToMediaNamesSetDictionaryUsingD
         );
       }
 
-      genericDevicePaths.addProjectEsDeGamelistsConsoleFilepath(
+      genericDevicePaths.addProjectContentTargetFilepath(
         LISTS,
-        consoleName,
+        { type: ES_DE_GAMELISTS, payload: { consoleName } },
         path.join(
           projectListsEsDeGamelistsBaseDirpath,
           `${consoleName}.${DEVICE_TOP_LEVEL_DATA_DIRECTORY_NAME_TO_DEVICE_OUTPUT_FILE_SUFFIX_DICTIONARY[LISTS]}.xml`,
         ),
       );
-      genericDevicePaths.addProjectEsDeGamelistsConsoleFilepath(
+      genericDevicePaths.addProjectContentTargetFilepath(
         DIFFS,
-        consoleName,
+        { type: ES_DE_GAMELISTS, payload: { consoleName } },
         path.join(
           projectDiffsEsDeGamediffsBaseDirpath,
           `${consoleName}.${DEVICE_TOP_LEVEL_DATA_DIRECTORY_NAME_TO_DEVICE_OUTPUT_FILE_SUFFIX_DICTIONARY[DIFFS]}.xml`,
         ),
       );
-      genericDevicePaths.addProjectEsDeGamelistsConsoleFilepath(
+      genericDevicePaths.addProjectContentTargetFilepath(
         FAILED,
-        consoleName,
+        { type: ES_DE_GAMELISTS, payload: { consoleName } },
         path.join(
           projectFailedEsDeGamefailedBaseDirpath,
           `${consoleName}.${DEVICE_TOP_LEVEL_DATA_DIRECTORY_NAME_TO_DEVICE_OUTPUT_FILE_SUFFIX_DICTIONARY[FAILED]}.xml`,
         ),
       );
+
+      if (isUpdatesConsoleName(consoleName)) {
+        genericDevicePaths.addProjectContentTargetFilepath(
+          LISTS,
+          { type: UPDATES, payload: { consoleName } },
+          path.join(
+            projectListsUpdatesBaseDirpath,
+            `${consoleName}.${DEVICE_TOP_LEVEL_DATA_DIRECTORY_NAME_TO_DEVICE_OUTPUT_FILE_SUFFIX_DICTIONARY[LISTS]}.txt`,
+          ),
+        );
+        genericDevicePaths.addProjectContentTargetFilepath(
+          DIFFS,
+          { type: UPDATES, payload: { consoleName } },
+          path.join(
+            projectDiffsUpdatesBaseDirpath,
+            `${consoleName}.${DEVICE_TOP_LEVEL_DATA_DIRECTORY_NAME_TO_DEVICE_OUTPUT_FILE_SUFFIX_DICTIONARY[DIFFS]}.txt`,
+          ),
+        );
+        genericDevicePaths.addProjectContentTargetFilepath(
+          FAILED,
+          { type: UPDATES, payload: { consoleName } },
+          path.join(
+            projectFailedUpdatesBaseDirpath,
+            `${consoleName}.${DEVICE_TOP_LEVEL_DATA_DIRECTORY_NAME_TO_DEVICE_OUTPUT_FILE_SUFFIX_DICTIONARY[FAILED]}.txt`,
+          ),
+        );
+      }
+
+      if (isDlcsConsoleName(consoleName)) {
+        genericDevicePaths.addProjectContentTargetFilepath(
+          LISTS,
+          { type: DLCS, payload: { consoleName } },
+          path.join(
+            projectListsDlcsBaseDirpath,
+            `${consoleName}.${DEVICE_TOP_LEVEL_DATA_DIRECTORY_NAME_TO_DEVICE_OUTPUT_FILE_SUFFIX_DICTIONARY[LISTS]}.txt`,
+          ),
+        );
+        genericDevicePaths.addProjectContentTargetFilepath(
+          DIFFS,
+          { type: DLCS, payload: { consoleName } },
+          path.join(
+            projectDiffsDlcsBaseDirpath,
+            `${consoleName}.${DEVICE_TOP_LEVEL_DATA_DIRECTORY_NAME_TO_DEVICE_OUTPUT_FILE_SUFFIX_DICTIONARY[DIFFS]}.txt`,
+          ),
+        );
+        genericDevicePaths.addProjectContentTargetFilepath(
+          FAILED,
+          { type: DLCS, payload: { consoleName } },
+          path.join(
+            projectFailedDlcsBaseDirpath,
+            `${consoleName}.${DEVICE_TOP_LEVEL_DATA_DIRECTORY_NAME_TO_DEVICE_OUTPUT_FILE_SUFFIX_DICTIONARY[FAILED]}.txt`,
+          ),
+        );
+      }
 
       let romsContentTargetDirpath: string;
       switch (consoleName) {
@@ -224,33 +327,41 @@ const addPathsToGenericDevicePathsWithConsoleNameToMediaNamesSetDictionaryUsingD
           break;
       }
 
-      genericDevicePaths.addContentTargetsConsoleDirpath(
-        ROMS,
-        consoleName,
+      genericDevicePaths.addContentTargetDirpath(
+        { type: ROMS, payload: { consoleName } },
         romsContentTargetDirpath,
       );
-      genericDevicePaths.addContentTargetsConsoleDirpath(
-        MEDIA,
-        consoleName,
+      genericDevicePaths.addContentTargetDirpath(
+        { type: MEDIA, payload: { consoleName, mediaName: "base" } },
         path.join(contentTargetMediaBaseDirpath, consoleName),
       );
-      genericDevicePaths.addContentTargetsConsoleDirpath(
-        ES_DE_GAMELISTS,
-        consoleName,
-        path.join(contentTargetEsDeGamelistBaseDirpath, consoleName),
+      genericDevicePaths.addContentTargetDirpath(
+        { type: ES_DE_GAMELISTS, payload: { consoleName } },
+        path.join(contentTargetEsDeGamelistsBaseDirpath, consoleName),
       );
 
+      if (isUpdatesConsoleName(consoleName))
+        genericDevicePaths.addContentTargetDirpath(
+          { type: UPDATES, payload: { consoleName } },
+          path.join(contentTargetUpdatesBaseDirpath, consoleName),
+        );
+
+      if (isDlcsConsoleName(consoleName))
+        genericDevicePaths.addContentTargetDirpath(
+          { type: DLCS, payload: { consoleName } },
+          path.join(contentTargetDlcsBaseDirpath, consoleName),
+        );
+
       for (const mediaName of mediaNames)
-        genericDevicePaths.addContentTargetsMediaConsoleMediaNameDirpath(
-          consoleName,
-          mediaName,
+        genericDevicePaths.addContentTargetDirpath(
+          { type: MEDIA, payload: { consoleName, mediaName } },
           path.join(contentTargetMediaBaseDirpath, consoleName, mediaName),
         );
 
-      genericDevicePaths.addContentTargetsEsDeGamelistsConsoleFilepath(
-        consoleName,
+      genericDevicePaths.addContentTargetFilepath(
+        { type: ES_DE_GAMELISTS, payload: { consoleName } },
         path.join(
-          contentTargetEsDeGamelistBaseDirpath,
+          contentTargetEsDeGamelistsBaseDirpath,
           consoleName,
           "gamelist.xml",
         ),

@@ -1,7 +1,4 @@
-import type {
-  MEDIA,
-  ROMS,
-} from "../../../../../constants/content-targets/content-target-names.constants.js";
+import type { ES_DE_GAMELISTS } from "../../../../../constants/content-targets/content-target-names.constants.js";
 import type {
   DIFFS,
   FAILED,
@@ -67,7 +64,7 @@ export interface GenericDevicePaths {
     };
     "content-targets": {
       [
-        T in Exclude<ContentTargetName, typeof ROMS | typeof MEDIA>
+        T in Extract<ContentTargetName, typeof ES_DE_GAMELISTS>
       ]: GenericDeviceContentTargetsFilePaths[T];
     };
   };
