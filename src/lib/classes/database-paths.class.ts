@@ -28,6 +28,8 @@ import {
   ROMS,
   UPDATES,
 } from "../constants/content-targets/content-target-names.constants.js";
+import type { UpdatesConsoleName } from "../types/content-targets/updates-console-name.type.js";
+import type { DlcsConsoleName } from "../types/content-targets/dlcs-console-name.type.js";
 
 export type ValidateMethodError = AllExistError | AllExistFalseResult["error"];
 
@@ -57,6 +59,16 @@ class DatabasePaths {
     consoleName: ConsoleName,
   ): string {
     return this._paths.files[ES_DE_GAMELISTS].consoles[consoleName];
+  }
+
+  public getConsoleUpdatesDatabaseDirpath(
+    consoleName: UpdatesConsoleName,
+  ): string {
+    return this._paths.dirs[UPDATES].consoles[consoleName];
+  }
+
+  public getConsoleDlcsDatabaseDirpath(consoleName: DlcsConsoleName): string {
+    return this._paths.dirs[DLCS].consoles[consoleName];
   }
 
   public async validate(): Promise<ValidateMethodError | undefined> {
@@ -99,6 +111,20 @@ class DatabasePaths {
       pathAccessItems.push({
         path,
         type: FILE,
+        rights: READ,
+      });
+
+    for (const path of Object.values(this._paths.dirs[UPDATES].consoles))
+      pathAccessItems.push({
+        path,
+        type: DIR,
+        rights: READ,
+      });
+
+    for (const path of Object.values(this._paths.dirs[DLCS].consoles))
+      pathAccessItems.push({
+        path,
+        type: DIR,
         rights: READ,
       });
 
