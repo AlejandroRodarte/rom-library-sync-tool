@@ -5,6 +5,7 @@ import type { EsDeGamelistItem } from "../../types/es-de-gamelists/es-de-gamelis
 import type { GameLanguage } from "../../types/games/game-language.type.js";
 import type { MediaEntry } from "../../types/media/media-entry.type.js";
 import type { MediaName } from "../../types/media/media-name.type.js";
+import type Dlc from "./dlc.class.js";
 import type Rom from "./rom.class.js";
 import type Update from "./update.class.js";
 
@@ -24,6 +25,9 @@ class Game {
 
   private _updates: Map<string, Update>;
   private _selectedUpdates: Map<string, Update>;
+
+  private _dlcs: Map<string, Dlc>;
+  private _selectedDlcs: Map<string, Dlc>;
 
   constructor(name: string, mediaNames: Iterable<MediaName>) {
     this._name = name;
@@ -45,6 +49,9 @@ class Game {
 
     this._updates = new Map();
     this._selectedUpdates = new Map();
+
+    this._dlcs = new Map();
+    this._selectedDlcs = new Map();
   }
 
   public get name(): string {
@@ -135,12 +142,24 @@ class Game {
     if (selected) this._selectedUpdates.set(update.filename, update);
   }
 
+  public addDlc(dlc: Dlc, selected = true): void {
+    const dlcExists = this._dlcs.has(dlc.filename);
+    if (dlcExists) return;
+
+    this._dlcs.set(dlc.filename, dlc);
+    if (selected) this._selectedDlcs.set(dlc.filename, dlc);
+  }
+
   public unselectOneRom(romFilename: string): boolean {
     return this._selectedRoms.delete(romFilename);
   }
 
   public unselectOneUpdate(updateName: string): boolean {
     return this._selectedUpdates.delete(updateName);
+  }
+
+  public unselectOneDlc(dlcName: string): boolean {
+    return this._selectedDlcs.delete(dlcName);
   }
 }
 
