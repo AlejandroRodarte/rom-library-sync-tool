@@ -35,12 +35,12 @@ const populateConsoleTitlesUsingRomDirectoryEntries = async (
     );
 
     if (dbPathExistsError) {
-      konsole.contentTargetSkipFlags.skipAllContentTargets();
+      konsole.contentTargetSkipFlags.skipAll();
       continue;
     }
 
     if (!dbPathExistsResult.exists) {
-      konsole.contentTargetSkipFlags.skipAllContentTargets();
+      konsole.contentTargetSkipFlags.skipAll();
       continue;
     }
 
@@ -50,7 +50,7 @@ const populateConsoleTitlesUsingRomDirectoryEntries = async (
     });
 
     if (readdirError) {
-      konsole.contentTargetSkipFlags.skipAllContentTargets();
+      konsole.contentTargetSkipFlags.skipAll();
       continue;
     }
 

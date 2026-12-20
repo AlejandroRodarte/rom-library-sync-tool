@@ -14,7 +14,13 @@ const buildSyncEsDeGamelistsOperations = (
   const ops: SyncEsDeGamelistsOperation[] = [];
 
   for (const [, konsole] of consoles) {
-    if (!konsole.contentTargetSkipFlags.canProcessEsDeGamelist()) continue;
+    if (
+      !konsole.contentTargetSkipFlags.canProcess({
+        type: ES_DE_GAMELISTS,
+        payload: {},
+      })
+    )
+      continue;
 
     const projectConsoleEsDeGamelistDiffFilePath =
       paths.getProjectContentTargetFilepath(DIFFS, {

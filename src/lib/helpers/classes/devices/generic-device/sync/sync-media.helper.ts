@@ -54,7 +54,10 @@ const syncMedia = async (
     const konsole = consoles.get(op.console.name);
     if (!konsole) continue;
 
-    konsole.contentTargetSkipFlags.skipMediaName(op.media.name);
+    konsole.contentTargetSkipFlags.skip({
+      type: MEDIA,
+      payload: { mediaName: op.media.name },
+    });
   }
 };
 

@@ -1,4 +1,5 @@
 import Rom from "../../../../../classes/entities/rom.class.js";
+import { ES_DE_GAMELISTS } from "../../../../../constants/content-targets/content-target-names.constants.js";
 import {
   FOLDER,
   GAME,
@@ -37,12 +38,18 @@ const populateConsoleTitlesUsingGamelistXmlNodes = async (
     );
 
     if (fileExistsError) {
-      konsole.contentTargetSkipFlags.skipEsDeGamelists();
+      konsole.contentTargetSkipFlags.skip({
+        type: ES_DE_GAMELISTS,
+        payload: {},
+      });
       continue;
     }
 
     if (!fileExistsResult.exists) {
-      konsole.contentTargetSkipFlags.skipEsDeGamelists();
+      konsole.contentTargetSkipFlags.skip({
+        type: ES_DE_GAMELISTS,
+        payload: {},
+      });
       continue;
     }
 
@@ -50,7 +57,10 @@ const populateConsoleTitlesUsingGamelistXmlNodes = async (
       await buildEsDeGamelistRootXmlNodeChildrenFromGamelistXmlFile(dbPath);
 
     if (xmlBuildError) {
-      konsole.contentTargetSkipFlags.skipEsDeGamelists();
+      konsole.contentTargetSkipFlags.skip({
+        type: ES_DE_GAMELISTS,
+        payload: {},
+      });
       continue;
     }
 

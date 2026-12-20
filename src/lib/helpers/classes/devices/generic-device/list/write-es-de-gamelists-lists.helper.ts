@@ -55,7 +55,7 @@ const writeEsDeGamelistsLists = async (
     const konsole = consoles.get(op.names.console);
     if (!konsole) continue;
 
-    konsole.contentTargetSkipFlags.skipEsDeGamelists();
+    konsole.contentTargetSkipFlags.skip({ type: ES_DE_GAMELISTS, payload: {} });
   }
 };
 

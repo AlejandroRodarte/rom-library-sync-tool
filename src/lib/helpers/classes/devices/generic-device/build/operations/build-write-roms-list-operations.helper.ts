@@ -11,7 +11,8 @@ const buildWriteRomsListOperations = (
   const ops: WriteRomsListOperation[] = [];
 
   for (const [, konsole] of consoles) {
-    if (!konsole.contentTargetSkipFlags.canProcessRoms()) continue;
+    if (!konsole.contentTargetSkipFlags.canProcess({ type: ROMS, payload: {} }))
+      continue;
 
     const deviceConsoleRomsDir = paths.getContentTargetDirpath({
       type: ROMS,

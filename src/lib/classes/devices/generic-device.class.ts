@@ -446,9 +446,7 @@ class GenericDevice implements Device {
   private canFullyProcessAllConsoles: () => boolean = () => {
     return this._consoles
       .values()
-      .every((konsole) =>
-        konsole.contentTargetSkipFlags.canProcessAllContentTargets(),
-      );
+      .every((konsole) => konsole.contentTargetSkipFlags.canProcessAll());
   };
 
   private updatePathsWithMediaDiffFilenames: () => Promise<

@@ -16,7 +16,12 @@ const buildSyncMediaOperations = (
 
   for (const [, konsole] of consoles) {
     for (const mediaName of konsole.mediaNames) {
-      if (!konsole.contentTargetSkipFlags.canProcessMediaName(mediaName))
+      if (
+        !konsole.contentTargetSkipFlags.canProcess({
+          type: MEDIA,
+          payload: { mediaName },
+        })
+      )
         continue;
 
       const projectConsoleMediaNameDiffFilePath =

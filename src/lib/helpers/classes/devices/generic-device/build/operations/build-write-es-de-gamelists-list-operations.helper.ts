@@ -11,7 +11,13 @@ const buildWriteEsDeGamelistsListOperations = (
   const ops: WriteEsDeGamelistsListOperation[] = [];
 
   for (const [, konsole] of consoles) {
-    if (!konsole.contentTargetSkipFlags.canProcessEsDeGamelist()) continue;
+    if (
+      !konsole.contentTargetSkipFlags.canProcess({
+        type: ES_DE_GAMELISTS,
+        payload: {},
+      })
+    )
+      continue;
 
     const deviceConsoleGamelistFile = paths.getContentTargetFilepath({
       type: ES_DE_GAMELISTS,
