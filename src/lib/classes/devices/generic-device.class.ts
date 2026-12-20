@@ -63,6 +63,8 @@ import buildGenericDevicePaths from "../../helpers/classes/devices/generic-devic
 import buildConsoleNameFromDiffFilenameUsingDefaultStrategy from "../../helpers/build/consoles/build-console-name-from-diff-filename-using-default-strategy.helper.js";
 import populateConsoleTitlesUsingUpdateDirectoryEntries from "../../helpers/classes/devices/generic-device/populate/populate-console-titles-using-update-directory-entries.helper.js";
 import populateConsoleTitlesUsingDlcDirectoryEntries from "../../helpers/classes/devices/generic-device/populate/populate-console-titles-using-dlc-directory-entries.helper.js";
+import writeUpdatesLists from "../../helpers/classes/devices/generic-device/list/write-updates-lists.helper.js";
+import writeDlcsLists from "../../helpers/classes/devices/generic-device/list/write-dlcs-lists.helper.js";
 
 const fsExtras = {
   writeDuplicateRomsFile,
@@ -179,13 +181,8 @@ class GenericDevice implements Device {
     ];
 
     this._contentTargetSkipFlags = new DeviceContentTargetsSkipFlags();
-
-    if (uniqueContentTargetNames.includes(ROMS))
-      this._contentTargetSkipFlags.addSkipFlag(ROMS);
-    if (uniqueContentTargetNames.includes(MEDIA))
-      this._contentTargetSkipFlags.addSkipFlag(MEDIA);
-    if (uniqueContentTargetNames.includes(ES_DE_GAMELISTS))
-      this._contentTargetSkipFlags.addSkipFlag(ES_DE_GAMELISTS);
+    for (const ctn of uniqueContentTargetNames)
+      this._contentTargetSkipFlags.addSkipFlag(ctn);
   }
 
   connect: () => Promise<FileIOConnectMethodError | undefined> = async () => {
@@ -370,6 +367,24 @@ class GenericDevice implements Device {
         );
         if (pathsValidationError)
           this._contentTargetSkipFlags.skip(ES_DE_GAMELISTS);
+      }
+
+      if (this._contentTargetSkipFlags.canProcess(UPDATES)) {
+        const pathsValidationError = await writeUpdatesLists(
+          this._paths,
+          this._consoles,
+          this._fileIOExtras,
+        );
+        if (pathsValidationError) this._contentTargetSkipFlags.skip(UPDATES);
+      }
+
+      if (this._contentTargetSkipFlags.canProcess(DLCS)) {
+        const pathsValidationError = await writeDlcsLists(
+          this._paths,
+          this._consoles,
+          this._fileIOExtras,
+        );
+        if (pathsValidationError) this._contentTargetSkipFlags.skip(DLCS);
       }
     },
     diffs: async (): Promise<void> => {

@@ -106,11 +106,16 @@ class ConsoleContentTargetsSkipFlags {
       case ROMS:
         return !this._global && !this._skipFlags[ROMS];
       case MEDIA: {
-        const flags = [!this._global, !this._skipFlags[MEDIA]];
+        const flags = [!this._global, !this._skipFlags[MEDIA].global];
 
         switch (contentTargetPayload.payload.mediaName) {
           case "all": {
-            flags.push(...this._skipFlags[MEDIA].names.values().toArray());
+            flags.push(
+              ...this._skipFlags[MEDIA].names
+                .values()
+                .toArray()
+                .map((f) => !f),
+            );
             break;
           }
           default: {
