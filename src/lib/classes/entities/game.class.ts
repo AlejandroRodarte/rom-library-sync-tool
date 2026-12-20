@@ -6,6 +6,7 @@ import type { GameLanguage } from "../../types/games/game-language.type.js";
 import type { MediaEntry } from "../../types/media/media-entry.type.js";
 import type { MediaName } from "../../types/media/media-name.type.js";
 import type Rom from "./rom.class.js";
+import type Update from "./update.class.js";
 
 class Game {
   private _name: string;
@@ -20,6 +21,9 @@ class Game {
 
   private _roms: Map<string, Rom>;
   private _selectedRoms: Map<string, Rom>;
+
+  private _updates: Map<string, Update>;
+  private _selectedUpdates: Map<string, Update>;
 
   constructor(name: string, mediaNames: Iterable<MediaName>) {
     this._name = name;
@@ -38,6 +42,9 @@ class Game {
 
     this._roms = new Map();
     this._selectedRoms = new Map();
+
+    this._updates = new Map();
+    this._selectedUpdates = new Map();
   }
 
   public get name(): string {
@@ -120,8 +127,20 @@ class Game {
     return this._media.get(mediaName);
   }
 
+  public addUpdate(update: Update, selected = true): void {
+    const updateExists = this._updates.has(update.filename);
+    if (updateExists) return;
+
+    this._updates.set(update.filename, update);
+    if (selected) this._selectedUpdates.set(update.filename, update);
+  }
+
   public unselectOneRom(romFilename: string): boolean {
     return this._selectedRoms.delete(romFilename);
+  }
+
+  public unselectOneUpdate(updateName: string): boolean {
+    return this._selectedUpdates.delete(updateName);
   }
 }
 
