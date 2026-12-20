@@ -1,7 +1,9 @@
 import {
+  DLCS,
   ES_DE_GAMELISTS,
   MEDIA,
   ROMS,
+  UPDATES,
 } from "../../constants/content-targets/content-target-names.constants.js";
 import {
   FS,
@@ -59,6 +61,8 @@ import type {
 import addPathsToGenericDevicePathsWithConsoleNameToMediaNamesSetDictionaryUsingDefaultStrategy from "../../helpers/mutate/devices/generic-device-paths/add-paths-to-generic-device-paths-with-console-name-to-media-names-set-dictionary-using-default-strategy.helper.js";
 import buildGenericDevicePaths from "../../helpers/classes/devices/generic-device-paths/build-generic-device-paths.helper.js";
 import buildConsoleNameFromDiffFilenameUsingDefaultStrategy from "../../helpers/build/consoles/build-console-name-from-diff-filename-using-default-strategy.helper.js";
+import populateConsoleTitlesUsingUpdateDirectoryEntries from "../../helpers/classes/devices/generic-device/populate/populate-console-titles-using-update-directory-entries.helper.js";
+import populateConsoleTitlesUsingDlcDirectoryEntries from "../../helpers/classes/devices/generic-device/populate/populate-console-titles-using-dlc-directory-entries.helper.js";
 
 const fsExtras = {
   writeDuplicateRomsFile,
@@ -314,6 +318,12 @@ class GenericDevice implements Device {
         this._consoles,
         this._titleNameBuildStrategy,
       );
+
+    if (this._contentTargetSkipFlags.canProcess(UPDATES))
+      await populateConsoleTitlesUsingUpdateDirectoryEntries(this._consoles);
+
+    if (this._contentTargetSkipFlags.canProcess(DLCS))
+      await populateConsoleTitlesUsingDlcDirectoryEntries(this._consoles);
   };
 
   private mutate: () => void = () => {
