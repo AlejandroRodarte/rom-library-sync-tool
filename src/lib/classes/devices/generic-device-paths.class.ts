@@ -1,7 +1,9 @@
 import {
+  DLCS,
   ES_DE_GAMELISTS,
   MEDIA,
   ROMS,
+  UPDATES,
 } from "../../constants/content-targets/content-target-names.constants.js";
 import {
   DIFFS,
@@ -26,8 +28,11 @@ import type { SyncPaths } from "../../interfaces/classes/devices/generic-device/
 import type { ConsoleName } from "../../types/consoles/console-name.type.js";
 import type { ContentTargetName } from "../../types/content-targets/content-target-name.type.js";
 import type { ContentTargetPayload } from "../../types/content-targets/content-target-payload.type.js";
+import type { DlcsConsoleName } from "../../types/content-targets/dlcs-console-name.type.js";
+import type { UpdatesConsoleName } from "../../types/content-targets/updates-console-name.type.js";
 import type { DeviceTopLevelDataDirectoryName } from "../../types/devices/device-top-level-data-directory-name.type.js";
 import type { MediaName } from "../../types/media/media-name.type.js";
+import Update from "../entities/update.class.js";
 import FileIONotFoundError from "../errors/file-io-not-found-error.class.js";
 
 export type SyncedFileExistsMethodError = FileExistsError | ExistsFalseErrors;
@@ -106,6 +111,9 @@ class GenericDevicePaths {
               [ES_DE_GAMELISTS]:
                 paths.dirs.project[LISTS]["content-targets"][ES_DE_GAMELISTS]
                   .base,
+              [UPDATES]:
+                paths.dirs.project[LISTS]["content-targets"][UPDATES].base,
+              [DLCS]: paths.dirs.project[LISTS]["content-targets"][DLCS].base,
             },
           },
           [DIFFS]: {
@@ -119,6 +127,9 @@ class GenericDevicePaths {
               [ES_DE_GAMELISTS]:
                 paths.dirs.project[DIFFS]["content-targets"][ES_DE_GAMELISTS]
                   .base,
+              [UPDATES]:
+                paths.dirs.project[DIFFS]["content-targets"][UPDATES].base,
+              [DLCS]: paths.dirs.project[DIFFS]["content-targets"][DLCS].base,
             },
           },
           [FAILED]: {
@@ -132,6 +143,9 @@ class GenericDevicePaths {
               [ES_DE_GAMELISTS]:
                 paths.dirs.project[FAILED]["content-targets"][ES_DE_GAMELISTS]
                   .base,
+              [UPDATES]:
+                paths.dirs.project[FAILED]["content-targets"][UPDATES].base,
+              [DLCS]: paths.dirs.project[FAILED]["content-targets"][DLCS].base,
             },
           },
         },
@@ -146,6 +160,14 @@ class GenericDevicePaths {
           },
           [ES_DE_GAMELISTS]: {
             base: paths.dirs["content-targets"][ES_DE_GAMELISTS].base,
+            consoles: new Map(),
+          },
+          [UPDATES]: {
+            base: paths.dirs["content-targets"][UPDATES].base,
+            consoles: new Map(),
+          },
+          [DLCS]: {
+            base: paths.dirs["content-targets"][DLCS].base,
             consoles: new Map(),
           },
         },
@@ -167,6 +189,12 @@ class GenericDevicePaths {
             [ES_DE_GAMELISTS]: {
               consoles: new Map(),
             },
+            [UPDATES]: {
+              consoles: new Map(),
+            },
+            [DLCS]: {
+              consoles: new Map(),
+            },
           },
           [DIFFS]: {
             [ROMS]: {
@@ -178,6 +206,12 @@ class GenericDevicePaths {
             [ES_DE_GAMELISTS]: {
               consoles: new Map(),
             },
+            [UPDATES]: {
+              consoles: new Map(),
+            },
+            [DLCS]: {
+              consoles: new Map(),
+            },
           },
           [FAILED]: {
             [ROMS]: {
@@ -187,6 +221,12 @@ class GenericDevicePaths {
               consoles: new Map(),
             },
             [ES_DE_GAMELISTS]: {
+              consoles: new Map(),
+            },
+            [UPDATES]: {
+              consoles: new Map(),
+            },
+            [DLCS]: {
               consoles: new Map(),
             },
           },
@@ -284,6 +324,44 @@ class GenericDevicePaths {
           },
         };
       }
+      case UPDATES: {
+        return {
+          project: {
+            dirs: [
+              this._paths.dirs.project.base,
+              this._paths.dirs.project[LISTS].base,
+              this._paths.dirs.project[LISTS]["content-targets"][UPDATES],
+            ],
+          },
+          device: {
+            dirs: [
+              this._paths.dirs["content-targets"][UPDATES].base,
+              ...this._paths.dirs["content-targets"][UPDATES].consoles
+                .values()
+                .toArray(),
+            ],
+          },
+        };
+      }
+      case DLCS: {
+        return {
+          project: {
+            dirs: [
+              this._paths.dirs.project.base,
+              this._paths.dirs.project[LISTS].base,
+              this._paths.dirs.project[LISTS]["content-targets"][DLCS],
+            ],
+          },
+          device: {
+            dirs: [
+              this._paths.dirs["content-targets"][DLCS].base,
+              ...this._paths.dirs["content-targets"][DLCS].consoles
+                .values()
+                .toArray(),
+            ],
+          },
+        };
+      }
     }
   }
 
@@ -373,6 +451,52 @@ class GenericDevicePaths {
                 this._paths.dirs.project[DIFFS]["content-targets"][
                   ES_DE_GAMELISTS
                 ],
+              ],
+            },
+          },
+        };
+      }
+      case UPDATES: {
+        return {
+          project: {
+            [LISTS]: {
+              dirs: [
+                this._paths.dirs.project.base,
+                this._paths.dirs.project[LISTS].base,
+                this._paths.dirs.project[LISTS]["content-targets"][UPDATES],
+              ],
+              files: this._paths.files.project[LISTS][UPDATES].consoles
+                .values()
+                .toArray(),
+            },
+            [DIFFS]: {
+              dirs: [
+                this._paths.dirs.project.base,
+                this._paths.dirs.project[DIFFS].base,
+                this._paths.dirs.project[DIFFS]["content-targets"][UPDATES],
+              ],
+            },
+          },
+        };
+      }
+      case DLCS: {
+        return {
+          project: {
+            [LISTS]: {
+              dirs: [
+                this._paths.dirs.project.base,
+                this._paths.dirs.project[LISTS].base,
+                this._paths.dirs.project[LISTS]["content-targets"][DLCS],
+              ],
+              files: this._paths.files.project[LISTS][DLCS].consoles
+                .values()
+                .toArray(),
+            },
+            [DIFFS]: {
+              dirs: [
+                this._paths.dirs.project.base,
+                this._paths.dirs.project[DIFFS].base,
+                this._paths.dirs.project[DIFFS]["content-targets"][DLCS],
               ],
             },
           },
@@ -518,6 +642,74 @@ class GenericDevicePaths {
           },
         };
       }
+      case UPDATES: {
+        return {
+          project: {
+            [DIFFS]: {
+              dirs: [
+                this._paths.dirs.project.base,
+                this._paths.dirs.project[DIFFS].base,
+                this._paths.dirs.project[DIFFS]["content-targets"][UPDATES],
+              ],
+              files: this._paths.files.project[DIFFS][UPDATES].consoles
+                .values()
+                .toArray(),
+            },
+            [FAILED]: {
+              dirs: [
+                this._paths.dirs.project.base,
+                this._paths.dirs.project[FAILED].base,
+                this._paths.dirs.project[FAILED]["content-targets"][UPDATES],
+              ],
+              files: this._paths.files.project[FAILED][UPDATES].consoles
+                .values()
+                .toArray(),
+            },
+          },
+          device: {
+            dirs: [
+              this._paths.dirs["content-targets"][UPDATES].base,
+              ...this._paths.dirs["content-targets"][UPDATES].consoles
+                .values()
+                .toArray(),
+            ],
+          },
+        };
+      }
+      case DLCS: {
+        return {
+          project: {
+            [DIFFS]: {
+              dirs: [
+                this._paths.dirs.project.base,
+                this._paths.dirs.project[DIFFS].base,
+                this._paths.dirs.project[DIFFS]["content-targets"][DLCS],
+              ],
+              files: this._paths.files.project[DIFFS][DLCS].consoles
+                .values()
+                .toArray(),
+            },
+            [FAILED]: {
+              dirs: [
+                this._paths.dirs.project.base,
+                this._paths.dirs.project[FAILED].base,
+                this._paths.dirs.project[FAILED]["content-targets"][DLCS],
+              ],
+              files: this._paths.files.project[FAILED][DLCS].consoles
+                .values()
+                .toArray(),
+            },
+          },
+          device: {
+            dirs: [
+              this._paths.dirs["content-targets"][DLCS].base,
+              ...this._paths.dirs["content-targets"][DLCS].consoles
+                .values()
+                .toArray(),
+            ],
+          },
+        };
+      }
     }
   }
 
@@ -532,6 +724,8 @@ class GenericDevicePaths {
         mediaName: MediaName | "base";
       };
       [ES_DE_GAMELISTS]: {};
+      [UPDATES]: {};
+      [DLCS]: {};
     }>,
   ): string | undefined {
     switch (contentTargetPayload.type) {
@@ -569,6 +763,12 @@ class GenericDevicePaths {
       [ES_DE_GAMELISTS]: {
         consoleName: ConsoleName;
       };
+      [UPDATES]: {
+        consoleName: UpdatesConsoleName;
+      };
+      [DLCS]: {
+        consoleName: DlcsConsoleName;
+      };
     }>,
   ): string | undefined {
     switch (contentTargetPayload.type) {
@@ -578,6 +778,11 @@ class GenericDevicePaths {
         ].consoles
           .get(contentTargetPayload.payload.consoleName)
           ?.get(contentTargetPayload.payload.mediaName);
+      case UPDATES:
+      case DLCS:
+        return this._paths.files.project[deviceTopLevelDataDirectoryName][
+          contentTargetPayload.type
+        ].consoles.get(contentTargetPayload.payload.consoleName);
       default:
         return this._paths.files.project[deviceTopLevelDataDirectoryName][
           contentTargetPayload.type
@@ -595,6 +800,12 @@ class GenericDevicePaths {
         | { consoleName: ConsoleName; mediaName: MediaName | "base" };
       [ES_DE_GAMELISTS]: {
         consoleName: ConsoleName | "base";
+      };
+      [UPDATES]: {
+        consoleName: UpdatesConsoleName | "base";
+      };
+      [DLCS]: {
+        consoleName: DlcsConsoleName | "base";
       };
     }>,
   ): string | undefined {
@@ -615,6 +826,18 @@ class GenericDevicePaths {
                   ?.names.get(contentTargetPayload.payload.mediaName);
             }
         }
+      case UPDATES:
+      case DLCS:
+        switch (contentTargetPayload.payload.consoleName) {
+          case "base":
+            return this._paths.dirs["content-targets"][
+              contentTargetPayload.type
+            ].base;
+          default:
+            return this._paths.dirs["content-targets"][
+              contentTargetPayload.type
+            ].consoles.get(contentTargetPayload.payload.consoleName);
+        }
       default: {
         switch (contentTargetPayload.payload.consoleName) {
           case "base":
@@ -631,114 +854,186 @@ class GenericDevicePaths {
   }
 
   public getContentTargetFilepath(
-    contentTargetName: typeof ES_DE_GAMELISTS,
-    consoleName: ConsoleName,
+    contentTargetPayload: Extract<
+      ContentTargetPayload<{
+        [ROMS]: {};
+        [MEDIA]: {};
+        [ES_DE_GAMELISTS]: {
+          consoleName: ConsoleName;
+        };
+        [UPDATES]: {};
+        [DLCS]: {};
+      }>,
+      { type: typeof ES_DE_GAMELISTS }
+    >,
   ): string | undefined {
-    return this._paths.files["content-targets"][contentTargetName].consoles.get(
-      consoleName,
-    );
+    return this._paths.files["content-targets"][
+      contentTargetPayload.type
+    ].consoles.get(contentTargetPayload.payload.consoleName);
   }
 
-  public addProjectMediaNameDirpath(
+  public addProjectContentTargetDirpath(
     deviceTopLevelDataDirectoryName: Exclude<
       DeviceTopLevelDataDirectoryName,
       typeof LOGS
     >,
-    mediaName: MediaName,
+    contentTargetPayload: Extract<
+      ContentTargetPayload<{
+        [ROMS]: {};
+        [MEDIA]: {
+          mediaName: MediaName;
+        };
+        [ES_DE_GAMELISTS]: {};
+        [UPDATES]: {};
+        [DLCS]: {};
+      }>,
+      { type: typeof MEDIA }
+    >,
     path: string,
   ): void {
     this._paths.dirs.project[deviceTopLevelDataDirectoryName][
       "content-targets"
-    ][MEDIA].names.set(mediaName, path);
+    ][contentTargetPayload.type].names.set(
+      contentTargetPayload.payload.mediaName,
+      path,
+    );
   }
 
-  public addProjectRomsConsoleFilepath(
+  public addProjectContentTargetFilepath(
     deviceTopLevelDataDirectoryName: Exclude<
       DeviceTopLevelDataDirectoryName,
       typeof LOGS
     >,
-    consoleName: ConsoleName,
+    contentTargetPayload: ContentTargetPayload<{
+      [ROMS]: {
+        consoleName: ConsoleName;
+      };
+      [MEDIA]: {
+        consoleName: ConsoleName;
+        mediaName: MediaName;
+      };
+      [ES_DE_GAMELISTS]: {
+        consoleName: ConsoleName;
+      };
+      [UPDATES]: {
+        consoleName: UpdatesConsoleName;
+      };
+      [DLCS]: {
+        consoleName: DlcsConsoleName;
+      };
+    }>,
     path: string,
   ): void {
-    this._paths.files.project[deviceTopLevelDataDirectoryName][
-      ROMS
-    ].consoles.set(consoleName, path);
-  }
-
-  public addProjectMediaConsoleMediaNameFilepath(
-    deviceTopLevelDataDirectoryName: Exclude<
-      DeviceTopLevelDataDirectoryName,
-      typeof LOGS
-    >,
-    consoleName: ConsoleName,
-    mediaName: MediaName,
-    path: string,
-  ): void {
-    const mediaPaths =
-      this._paths.files.project[deviceTopLevelDataDirectoryName][
-        MEDIA
-      ].consoles.get(consoleName);
-
-    if (!mediaPaths)
-      this._paths.files.project[deviceTopLevelDataDirectoryName][
-        MEDIA
-      ].consoles.set(consoleName, new Map([[mediaName, path]]));
-    else mediaPaths.set(mediaName, path);
-  }
-
-  public addProjectEsDeGamelistsConsoleFilepath(
-    deviceTopLevelDataDirectoryName: Exclude<
-      DeviceTopLevelDataDirectoryName,
-      typeof LOGS
-    >,
-    consoleName: ConsoleName,
-    path: string,
-  ): void {
-    this._paths.files.project[deviceTopLevelDataDirectoryName][
-      ES_DE_GAMELISTS
-    ].consoles.set(consoleName, path);
-  }
-
-  public addContentTargetsConsoleDirpath(
-    contentTargetName: ContentTargetName,
-    consoleName: ConsoleName,
-    path: string,
-  ): void {
-    switch (contentTargetName) {
-      case MEDIA:
-        this._paths.dirs["content-targets"][MEDIA].consoles.set(consoleName, {
-          base: path,
-          names: new Map(),
-        });
-        break;
-      default:
-        this._paths.dirs["content-targets"][contentTargetName].consoles.set(
-          consoleName,
-          path,
+    switch (contentTargetPayload.type) {
+      case MEDIA: {
+        const mediaPaths = this._paths.files.project[
+          deviceTopLevelDataDirectoryName
+        ][contentTargetPayload.type].consoles.get(
+          contentTargetPayload.payload.consoleName,
         );
+        if (!mediaPaths)
+          this._paths.files.project[deviceTopLevelDataDirectoryName][
+            contentTargetPayload.type
+          ].consoles.set(
+            contentTargetPayload.payload.consoleName,
+            new Map([[contentTargetPayload.payload.mediaName, path]]),
+          );
+        else mediaPaths.set(contentTargetPayload.payload.mediaName, path);
         break;
+      }
+      case UPDATES:
+      case DLCS: {
+        this._paths.files.project[deviceTopLevelDataDirectoryName][
+          contentTargetPayload.type
+        ].consoles.set(contentTargetPayload.payload.consoleName, path);
+        break;
+      }
+      default: {
+        this._paths.files.project[deviceTopLevelDataDirectoryName][
+          contentTargetPayload.type
+        ].consoles.set(contentTargetPayload.payload.consoleName, path);
+        break;
+      }
     }
   }
 
-  public addContentTargetsMediaConsoleMediaNameDirpath(
-    consoleName: ConsoleName,
-    mediaName: MediaName,
+  public addContentTargetDirpath(
+    contentTargetPayload: ContentTargetPayload<{
+      [ROMS]: {
+        consoleName: ConsoleName;
+      };
+      [MEDIA]: {
+        consoleName: ConsoleName;
+        mediaName: MediaName | "base";
+      };
+      [ES_DE_GAMELISTS]: {
+        consoleName: ConsoleName;
+      };
+      [UPDATES]: {
+        consoleName: UpdatesConsoleName;
+      };
+      [DLCS]: {
+        consoleName: DlcsConsoleName;
+      };
+    }>,
     path: string,
   ): void {
-    const mediaPaths =
-      this._paths.dirs["content-targets"][MEDIA].consoles.get(consoleName);
-    if (!mediaPaths) return;
-    mediaPaths.names.set(mediaName, path);
+    switch (contentTargetPayload.type) {
+      case MEDIA: {
+        const mediaPaths = this._paths.dirs["content-targets"][
+          contentTargetPayload.type
+        ].consoles.get(contentTargetPayload.payload.consoleName);
+
+        if (!mediaPaths && contentTargetPayload.payload.mediaName === "base") {
+          this._paths.dirs["content-targets"][
+            contentTargetPayload.type
+          ].consoles.set(contentTargetPayload.payload.consoleName, {
+            base: path,
+            names: new Map(),
+          });
+          break;
+        }
+
+        if (!mediaPaths || contentTargetPayload.payload.mediaName === "base")
+          break;
+
+        mediaPaths.names.set(contentTargetPayload.payload.mediaName, path);
+        break;
+      }
+      case UPDATES:
+      case DLCS: {
+        this._paths.dirs["content-targets"][
+          contentTargetPayload.type
+        ].consoles.set(contentTargetPayload.payload.consoleName, path);
+        break;
+      }
+      default: {
+        this._paths.dirs["content-targets"][
+          contentTargetPayload.type
+        ].consoles.set(contentTargetPayload.payload.consoleName, path);
+        break;
+      }
+    }
   }
 
-  public addContentTargetsEsDeGamelistsConsoleFilepath(
-    consoleName: ConsoleName,
+  public addContentTargetFilepath(
+    contentTargetPayload: Extract<
+      ContentTargetPayload<{
+        [ROMS]: {};
+        [MEDIA]: {};
+        [ES_DE_GAMELISTS]: {
+          consoleName: ConsoleName;
+        };
+        [UPDATES]: {};
+        [DLCS]: {};
+      }>,
+      { type: typeof ES_DE_GAMELISTS }
+    >,
     path: string,
   ): void {
-    this._paths.files["content-targets"][ES_DE_GAMELISTS].consoles.set(
-      consoleName,
-      path,
-    );
+    this._paths.files["content-targets"][
+      contentTargetPayload.type
+    ].consoles.set(contentTargetPayload.payload.consoleName, path);
   }
 
   public syncedFileExists: () => Promise<
@@ -816,6 +1111,28 @@ class GenericDevicePaths {
     for (const gamelistEntry of gamelistEntries) {
       if (!gamelistEntry.is.file) continue;
       const deleteFileError = await deleteFile(gamelistEntry.path);
+      if (deleteFileError) return deleteFileError;
+    }
+
+    const [updateEntries, updateEntriesReaddirError] = await ls(
+      this._paths.dirs.project[DIFFS]["content-targets"][UPDATES],
+    );
+    if (updateEntriesReaddirError) return updateEntriesReaddirError;
+
+    for (const updateEntry of updateEntries) {
+      if (!updateEntry.is.file) continue;
+      const deleteFileError = await deleteFile(updateEntry.path);
+      if (deleteFileError) return deleteFileError;
+    }
+
+    const [dlcEntries, dlcEntriesReaddirError] = await ls(
+      this._paths.dirs.project[DIFFS]["content-targets"][DLCS],
+    );
+    if (dlcEntriesReaddirError) return dlcEntriesReaddirError;
+
+    for (const dlcEntry of dlcEntries) {
+      if (!dlcEntry.is.file) continue;
+      const deleteFileError = await deleteFile(dlcEntry.path);
       if (deleteFileError) return deleteFileError;
     }
   };

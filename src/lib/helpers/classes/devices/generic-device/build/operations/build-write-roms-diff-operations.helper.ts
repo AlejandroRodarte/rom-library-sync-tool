@@ -14,7 +14,8 @@ const buildWriteRomsDiffOperations = (
   const ops: WriteRomsDiffOperation[] = [];
 
   for (const [, konsole] of consoles) {
-    if (!konsole.contentTargetSkipFlags.canProcessRoms()) continue;
+    if (!konsole.contentTargetSkipFlags.canProcess({ type: ROMS, payload: {} }))
+      continue;
 
     const projectConsoleListRomsFile = paths.getProjectContentTargetFilepath(
       LISTS,

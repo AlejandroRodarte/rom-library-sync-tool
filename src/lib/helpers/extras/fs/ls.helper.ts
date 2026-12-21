@@ -3,34 +3,61 @@ import type { FileIOLsEntry } from "../../../interfaces/file-io-ls-entry.interfa
 import readdir, {
   type ReaddirError,
 } from "../../wrappers/modules/fs/readdir.helper.js";
+import type { LsMethodOpts } from "../../../interfaces/file-io.interface.js";
 
-export type LsError = ReaddirError;
+export type LsScanError = ReaddirError;
+export type LsError = LsScanError;
 
 const ls = async (
-  dirPath: string,
+  dirpath: string,
+  opts?: LsMethodOpts,
 ): Promise<[FileIOLsEntry[], undefined] | [undefined, LsError]> => {
-  const [dirEntries, readDirError] = await readdir(dirPath, {
-    withFileTypes: true,
-    encoding: "buffer",
-  });
+  const lsOpts: Required<LsMethodOpts> = {
+    maxDepth: 1,
+  };
 
-  if (readDirError) return [undefined, readDirError];
+  if (opts)
+    if (typeof opts.maxDepth !== "undefined") lsOpts.maxDepth = opts?.maxDepth;
 
-  const lsEntries: FileIOLsEntry[] = dirEntries.map((d) => {
-    const name = d.name.toString();
+  const scan = async (
+    dirpath: string,
+    currentDepth: number,
+  ): Promise<[FileIOLsEntry[], undefined] | [undefined, LsScanError]> => {
+    const allEntries: FileIOLsEntry[] = [];
 
-    return {
-      name,
-      path: path.join(dirPath, name),
-      is: {
-        file: d.isFile(),
-        dir: d.isDirectory(),
-        link: d.isSymbolicLink(),
-      },
-    };
-  });
+    const [entries, readdirError] = await readdir(dirpath, {
+      withFileTypes: true,
+      encoding: "buffer",
+    });
 
-  return [lsEntries, undefined];
+    if (readdirError) return [undefined, readdirError];
+
+    for (const entry of entries) {
+      allEntries.push({
+        name: entry.name.toString(),
+        path: path.join(dirpath, entry.name.toString()),
+        is: {
+          file: entry.isFile(),
+          dir: entry.isDirectory(),
+          link: entry.isSymbolicLink(),
+        },
+        depth: currentDepth,
+      });
+
+      if (entry.isDirectory() && currentDepth < lsOpts.maxDepth) {
+        const [recursiveEntries, scanError] = await scan(
+          path.join(dirpath, entry.name.toString()),
+          currentDepth + 1,
+        );
+        if (scanError) return [undefined, scanError];
+        allEntries.push(...recursiveEntries);
+      }
+    }
+
+    return [allEntries, undefined];
+  };
+
+  return await scan(dirpath, 1);
 };
 
 export default ls;

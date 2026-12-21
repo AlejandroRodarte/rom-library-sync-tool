@@ -17,7 +17,7 @@ const openFileForWriting = async (
   };
 
   if (opts)
-    if (typeof opts.overwrite === "boolean")
+    if (typeof opts.overwrite !== "undefined")
       openFileForWritingOpts.overwrite = opts.overwrite;
 
   const [handle, openError] = await open(

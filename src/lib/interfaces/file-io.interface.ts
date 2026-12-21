@@ -33,13 +33,10 @@ export interface ExistsMethodTrueResult {
 }
 
 export type ExistsMethodResult =
-  | ExistsMethodTrueResult
-  | ExistsMethodFalseResult;
+  ExistsMethodTrueResult | ExistsMethodFalseResult;
 
 type CommonErrors =
-  | UnknownError
-  | FileIOConnectionError
-  | FileIOBadCredentialsError;
+  UnknownError | FileIOConnectionError | FileIOBadCredentialsError;
 
 export type ConnectMethodError = CommonErrors;
 export type DisconnectMethodError = CommonErrors | FileIODisconnectionError;
@@ -50,6 +47,16 @@ export type LsMethodError =
   | FileIOBadTypeError
   | FileIOBadPathError
   | FileIOUnauthorizedError
+  | AppValidationError;
+
+export type MkdirMethodError =
+  | CommonErrors
+  | FileIOExistsError
+  | FileIONotFoundError
+  | FileIOUnauthorizedError
+  | FileIOBadTypeError
+  | FileIOStorageFullError
+  | FileIOBadPathError
   | AppValidationError;
 
 export type GetMethodError =
@@ -91,6 +98,14 @@ export type DeleteMethodError =
 
 export interface GetMethodOpts {
   overwrite?: boolean;
+}
+
+export interface LsMethodOpts {
+  maxDepth?: number;
+}
+
+export interface MkdirMethodOpts {
+  recursive?: boolean;
 }
 
 export interface AddFilePayloadOpts {
@@ -146,7 +161,13 @@ export interface FileIO {
 
   ls: (
     dirPath: string,
+    opts?: LsMethodOpts,
   ) => Promise<[FileIOLsEntry[], undefined] | [undefined, LsMethodError]>;
+
+  mkdir: (
+    dirPath: string,
+    opts?: MkdirMethodOpts,
+  ) => Promise<[string | undefined, undefined] | [undefined, MkdirMethodError]>;
 
   get: (
     type: FileOrDir,

@@ -9,9 +9,11 @@ import {
   LOGS,
 } from "../../../../constants/devices/device-top-level-data-directory-names.constants.js";
 import {
+  DLCS,
   ES_DE_GAMELISTS,
   MEDIA,
   ROMS,
+  UPDATES,
 } from "../../../../constants/content-targets/content-target-names.constants.js";
 import DEVICE_TOP_LEVEL_DATA_DIRECTORY_NAME_TO_DEVICE_OUTPUT_FILE_SUFFIX_DICTIONARY from "../../../../constants/devices/device-top-level-data-directory-name-to-device-output-file-suffix-dictionary.constant.js";
 import type { ConsoleName } from "../../../../types/consoles/console-name.type.js";
@@ -39,6 +41,11 @@ const buildGenericDevicePaths = (
     projectListsBaseDirpath,
     ES_DE_GAMELISTS,
   );
+  const projectListsUpdatesBaseDirpath = path.join(
+    projectListsBaseDirpath,
+    UPDATES,
+  );
+  const projectListsDlcsBaseDirpath = path.join(projectListsBaseDirpath, DLCS);
 
   const projectDiffsBaseDirpath = path.join(projectBaseDirpath, DIFFS);
   const projectDiffsRomsBaseDirpath = path.join(projectDiffsBaseDirpath, ROMS);
@@ -50,6 +57,11 @@ const buildGenericDevicePaths = (
     projectDiffsBaseDirpath,
     ES_DE_GAMELISTS,
   );
+  const projectDiffsUpdatesBaseDirpath = path.join(
+    projectDiffsBaseDirpath,
+    UPDATES,
+  );
+  const projectDiffsDlcsBaseDirpath = path.join(projectDiffsBaseDirpath, DLCS);
 
   const projectFailedBaseDirpath = path.join(projectBaseDirpath, FAILED);
   const projectFailedRomsBaseDirpath = path.join(
@@ -63,6 +75,14 @@ const buildGenericDevicePaths = (
   const projectFailedEsDeGamelistsBaseDirpath = path.join(
     projectFailedBaseDirpath,
     ES_DE_GAMELISTS,
+  );
+  const projectFailedUpdatesBaseDirpath = path.join(
+    projectFailedBaseDirpath,
+    UPDATES,
+  );
+  const projectFailedDlcsBaseDirpath = path.join(
+    projectFailedBaseDirpath,
+    DLCS,
   );
 
   const projectSyncedFilepath = path.join(projectBaseDirpath, "synced");
@@ -95,6 +115,12 @@ const buildGenericDevicePaths = (
             [ES_DE_GAMELISTS]: {
               base: projectListsEsDeGamelistsBaseDirpath,
             },
+            [UPDATES]: {
+              base: projectListsUpdatesBaseDirpath,
+            },
+            [DLCS]: {
+              base: projectListsDlcsBaseDirpath,
+            },
           },
         },
         [DIFFS]: {
@@ -108,6 +134,12 @@ const buildGenericDevicePaths = (
             },
             [ES_DE_GAMELISTS]: {
               base: projectDiffsEsDeGamelistsBaseDirpath,
+            },
+            [UPDATES]: {
+              base: projectDiffsUpdatesBaseDirpath,
+            },
+            [DLCS]: {
+              base: projectDiffsDlcsBaseDirpath,
             },
           },
         },
@@ -123,6 +155,12 @@ const buildGenericDevicePaths = (
             [ES_DE_GAMELISTS]: {
               base: projectFailedEsDeGamelistsBaseDirpath,
             },
+            [UPDATES]: {
+              base: projectFailedUpdatesBaseDirpath,
+            },
+            [DLCS]: {
+              base: projectFailedDlcsBaseDirpath,
+            },
           },
         },
       },
@@ -135,6 +173,12 @@ const buildGenericDevicePaths = (
         },
         [ES_DE_GAMELISTS]: {
           base: deviceEnvData.generic["content-targets"].paths[ES_DE_GAMELISTS],
+        },
+        [UPDATES]: {
+          base: deviceEnvData.generic["content-targets"].paths[UPDATES],
+        },
+        [DLCS]: {
+          base: deviceEnvData.generic["content-targets"].paths[DLCS],
         },
       },
     },

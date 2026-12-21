@@ -6,4 +6,5 @@ export interface FileIOLsEntry {
     dir: boolean;
     link: boolean;
   };
+  depth: number;
 }

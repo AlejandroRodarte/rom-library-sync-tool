@@ -1,4 +1,5 @@
 import Game from "../../../../../classes/entities/game.class.js";
+import { MEDIA } from "../../../../../constants/content-targets/content-target-names.constants.js";
 import { DIR, FILE } from "../../../../../constants/fs/fs-types.constants.js";
 import ALL_MEDIA_NAMES from "../../../../../constants/media/all-media-names.constant.js";
 import { READ } from "../../../../../constants/rights/rights.constants.js";
@@ -30,19 +31,28 @@ const populateConsoleTitlesUsingMediaDirectoryEntries = async (
       );
 
       if (dirExistsError) {
-        konsole.contentTargetSkipFlags.skipMediaName(mediaName);
+        konsole.contentTargetSkipFlags.skip({
+          type: MEDIA,
+          payload: { mediaName },
+        });
         continue;
       }
 
       if (!dirExistsResult.exists) {
-        konsole.contentTargetSkipFlags.skipMediaName(mediaName);
+        konsole.contentTargetSkipFlags.skip({
+          type: MEDIA,
+          payload: { mediaName },
+        });
         continue;
       }
 
       const [lsEntries, lsError] = await fsExtras.ls(dbPath);
 
       if (lsError) {
-        konsole.contentTargetSkipFlags.skipMediaName(mediaName);
+        konsole.contentTargetSkipFlags.skip({
+          type: MEDIA,
+          payload: { mediaName },
+        });
         continue;
       }
 

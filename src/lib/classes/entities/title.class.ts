@@ -128,7 +128,9 @@ class Title {
       force: false,
     };
 
-    if (opts) if (opts.force) unselectOneGameMethodOpts.force = opts.force;
+    if (opts)
+      if (typeof opts.force !== "undefined")
+        unselectOneGameMethodOpts.force = opts.force;
 
     if (!unselectOneGameMethodOpts.force && !this.canUnselect())
       return "cant-unselect";
@@ -151,7 +153,9 @@ class Title {
       force: false,
     };
 
-    if (opts) if (opts.force) selectOneMethodOpts.force = opts.force;
+    if (opts)
+      if (typeof opts.force !== "undefined")
+        selectOneMethodOpts.force = opts.force;
 
     if (!selectOneMethodOpts.force && !this.canSelect()) return "cant-select";
 
@@ -175,7 +179,9 @@ class Title {
       force: false,
     };
 
-    if (opts) if (opts.force) unselectManyGamesMethodOpts.force = opts.force;
+    if (opts)
+      if (typeof opts.force !== "undefined")
+        unselectManyGamesMethodOpts.force = opts.force;
 
     for (const name of names) {
       const result = this.unselectOneGame(name, unselectManyGamesMethodOpts);
@@ -199,7 +205,9 @@ class Title {
       force: false,
     };
 
-    if (opts) if (opts.force) selectManyMethodOpts.force = opts.force;
+    if (opts)
+      if (typeof opts.force !== "undefined")
+        selectManyMethodOpts.force = opts.force;
 
     for (const name of names) {
       const result = this.selectOneGame(name, selectManyMethodOpts);

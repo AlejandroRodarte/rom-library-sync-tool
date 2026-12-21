@@ -37,7 +37,13 @@ import logger from "../../objects/logger.object.js";
 import type { FileIOLsEntry } from "../../interfaces/file-io-ls-entry.interface.js";
 import type { FsType } from "../../types/fs-type.type.js";
 import type { RightsForValidation } from "../../types/rights/rights-for-validation.type.js";
-import type { ExistsMethodResult } from "../../interfaces/file-io.interface.js";
+import type {
+  ExistsMethodResult,
+  LsMethodOpts,
+  MkdirMethodOpts,
+} from "../../interfaces/file-io.interface.js";
+import type { MkdirError } from "../../helpers/wrappers/modules/ssh2-sftp-client/mkdir.helper.js";
+import mkdir from "../../helpers/wrappers/modules/ssh2-sftp-client/mkdir.helper.js";
 
 const sftpExtras = {
   connect,
@@ -52,6 +58,7 @@ const sftpExtras = {
   deleteDir,
   downloadFileToFs,
   downloadDirToFs,
+  mkdir,
 };
 
 type ConnectMethodError = ConnectError;
@@ -62,25 +69,22 @@ type TryDisconnectMethodError = DisconnectMethodError;
 
 export type ListMethodError = ListError | TryConnectMethodError;
 export type LsMethodError = LsError | TryConnectMethodError;
+export type MkdirMethodError = MkdirError | TryConnectMethodError;
 export type AccessMethodError = AccessError | TryConnectMethodError;
 export type ExistsMethodError = ExistsError | TryConnectMethodError;
 
 export type AddFileFromFsMethodError =
-  | CopyFileFromFsError
-  | TryConnectMethodError;
+  CopyFileFromFsError | TryConnectMethodError;
 export type DeleteFileMethodError = DeleteFileError | TryConnectMethodError;
 export type AddDirFromFsMethodError =
-  | CopyDirFromFsError
-  | TryConnectMethodError;
+  CopyDirFromFsError | TryConnectMethodError;
 export type DeleteDirMethodError = DeleteDirError | TryConnectMethodError;
 
 export type DownloadFileToFsMethodError =
-  | DownloadFileToFsError
-  | TryConnectMethodError;
+  DownloadFileToFsError | TryConnectMethodError;
 
 export type DownloadDirToFsMethodError =
-  | DownloadDirToFsError
-  | TryConnectMethodError;
+  DownloadDirToFsError | TryConnectMethodError;
 
 export interface AddFileFromFsMethodOpts {
   overwrite?: boolean;
@@ -138,13 +142,43 @@ class SftpClient {
 
   public async ls(
     path: string,
+    opts?: LsMethodOpts,
   ): Promise<[FileIOLsEntry[], undefined] | [undefined, LsMethodError]> {
     const connectionError = await this.tryConnect();
     if (connectionError) return [undefined, connectionError];
 
-    const [lsEntries, lsError] = await sftpExtras.ls(this._client, path);
+    const lsOpts: Required<LsMethodOpts> = {
+      maxDepth: 1,
+    };
+
+    if (opts)
+      if (typeof opts.maxDepth !== "undefined") lsOpts.maxDepth = opts.maxDepth;
+
+    const [lsEntries, lsError] = await sftpExtras.ls(
+      this._client,
+      path,
+      lsOpts,
+    );
     if (lsError) return [undefined, lsError];
     return [lsEntries, undefined];
+  }
+
+  public async mkdir(
+    dirpath: string,
+    opts?: MkdirMethodOpts,
+  ): Promise<[string | undefined, undefined] | [undefined, MkdirMethodError]> {
+    const connectionError = await this.tryConnect();
+    if (connectionError) return [undefined, connectionError];
+
+    const mkdirOpts: Required<MkdirMethodOpts> = {
+      recursive: true,
+    };
+
+    if (opts)
+      if (typeof opts.recursive !== "undefined")
+        mkdirOpts.recursive = opts.recursive;
+
+    return await sftpExtras.mkdir(this._client, dirpath, mkdirOpts.recursive);
   }
 
   public async access(

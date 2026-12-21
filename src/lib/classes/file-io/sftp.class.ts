@@ -17,6 +17,9 @@ import type {
   GetMethodOpts,
   ConnectMethodError,
   DisconnectMethodError,
+  LsMethodOpts,
+  MkdirMethodError,
+  MkdirMethodOpts,
 } from "../../interfaces/file-io.interface.js";
 import type { FileOrDir } from "../../types/file-or-dir.type.js";
 import type { FsType } from "../../types/fs-type.type.js";
@@ -40,10 +43,36 @@ class Sftp implements FileIO {
 
   ls: (
     dirPath: string,
+    opts?: LsMethodOpts,
   ) => Promise<[FileIOLsEntry[], undefined] | [undefined, LsMethodError]> =
-    async (dirPath: string) => {
-      return await this._client.ls(dirPath);
+    async (dirPath: string, opts?: LsMethodOpts) => {
+      const lsOpts: Required<LsMethodOpts> = {
+        maxDepth: 1,
+      };
+
+      if (opts)
+        if (typeof opts.maxDepth !== "undefined")
+          lsOpts.maxDepth = opts.maxDepth;
+
+      return await this._client.ls(dirPath, lsOpts);
     };
+
+  mkdir: (
+    dirPath: string,
+    opts?: MkdirMethodOpts,
+  ) => Promise<
+    [string | undefined, undefined] | [undefined, MkdirMethodError]
+  > = async (dirPath, opts) => {
+    const mkdirOpts: Required<MkdirMethodOpts> = {
+      recursive: true,
+    };
+
+    if (opts)
+      if (typeof opts.recursive !== "undefined")
+        mkdirOpts.recursive = opts.recursive;
+
+    return await this._client.mkdir(dirPath, mkdirOpts);
+  };
 
   get: (
     type: FileOrDir,

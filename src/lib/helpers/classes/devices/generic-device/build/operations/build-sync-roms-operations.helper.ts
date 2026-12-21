@@ -15,7 +15,8 @@ const buildSyncRomsOperations = (
   const ops: SyncRomsOperation[] = [];
 
   for (const [, konsole] of consoles) {
-    if (!konsole.contentTargetSkipFlags.canProcessRoms()) continue;
+    if (!konsole.contentTargetSkipFlags.canProcess({ type: ROMS, payload: {} }))
+      continue;
 
     const projectConsoleDiffRomsFilePath =
       paths.getProjectContentTargetFilepath(DIFFS, {

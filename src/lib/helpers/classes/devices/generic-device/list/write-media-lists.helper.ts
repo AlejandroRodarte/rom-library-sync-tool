@@ -52,7 +52,10 @@ const writeMediaLists = async (
     const konsole = consoles.get(op.names.console);
     if (!konsole) continue;
 
-    konsole.contentTargetSkipFlags.skipMediaName(op.names.media);
+    konsole.contentTargetSkipFlags.skip({
+      type: MEDIA,
+      payload: { mediaName: op.names.media },
+    });
   }
 };
 

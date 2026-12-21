@@ -20,7 +20,8 @@ const deleteFile = async (
   const deleteFileOpts: Required<DeleteFileOpts> = { mustExist: false };
 
   if (opts)
-    if (typeof opts.mustExist === "boolean") deleteFileOpts.mustExist = opts.mustExist;
+    if (typeof opts.mustExist !== "undefined")
+      deleteFileOpts.mustExist = opts.mustExist;
 
   const [fileExistsResult, existsError] = await fileExists(client, filePath);
 

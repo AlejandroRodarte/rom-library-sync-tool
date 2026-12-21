@@ -21,10 +21,7 @@ export interface DownloadDirToFsOpts {
 }
 
 export type DownloadDirToFsError =
-  | FsDirExistsError
-  | FsRmError
-  | SftpDirExistsError
-  | SftpExistsFalseErrors;
+  FsDirExistsError | FsRmError | SftpDirExistsError | SftpExistsFalseErrors;
 
 const downloadDirToFs = async (
   client: Client,
@@ -37,7 +34,7 @@ const downloadDirToFs = async (
   };
 
   if (opts)
-    if (typeof opts.overwrite === "boolean")
+    if (typeof opts.overwrite !== "undefined")
       downloadDirToFsOpts.overwrite = opts.overwrite;
 
   const [sftpDirExistsResult, sftpDirExistsError] = await dirExists(

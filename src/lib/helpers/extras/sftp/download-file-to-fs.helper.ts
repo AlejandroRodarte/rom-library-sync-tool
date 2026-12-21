@@ -37,7 +37,7 @@ const downloadFileToFs = async (
   };
 
   if (opts)
-    if (typeof opts.overwrite === "boolean")
+    if (typeof opts.overwrite !== "undefined")
       downloadFileToFsOpts.overwrite = opts.overwrite;
 
   const [sftpFileExistsResult, sftpFileExistsError] = await fileExists(

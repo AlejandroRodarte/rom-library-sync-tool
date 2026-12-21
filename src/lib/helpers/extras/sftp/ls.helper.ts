@@ -5,28 +5,58 @@ import type { FileIOLsEntry } from "../../../interfaces/file-io-ls-entry.interfa
 import list, {
   type ListError,
 } from "../../wrappers/modules/ssh2-sftp-client/list.helper.js";
+import type { LsMethodOpts } from "../../../interfaces/file-io.interface.js";
 
-export type LsError = ListError;
+export type LsScanError = ListError;
+export type LsError = LsScanError;
 
 const ls = async (
   client: Client,
-  dirPath: string,
+  dirpath: string,
+  opts?: LsMethodOpts,
 ): Promise<[FileIOLsEntry[], undefined] | [undefined, LsError]> => {
-  const [dirEntries, readDirError] = await list(client, dirPath);
+  const lsOpts: Required<LsMethodOpts> = {
+    maxDepth: 1,
+  };
 
-  if (readDirError) return [undefined, readDirError];
+  if (opts)
+    if (typeof opts.maxDepth !== "undefined") lsOpts.maxDepth = opts.maxDepth;
 
-  const lsEntries: FileIOLsEntry[] = dirEntries.map((d) => ({
-    name: d.name,
-    path: path.join(dirPath, d.name),
-    is: {
-      file: d.type === "-",
-      dir: d.type === "d",
-      link: d.type === "l",
-    },
-  }));
+  const scan = async (
+    dirpath: string,
+    currentDepth: number,
+  ): Promise<[FileIOLsEntry[], undefined] | [undefined, LsScanError]> => {
+    const allEntries: FileIOLsEntry[] = [];
 
-  return [lsEntries, undefined];
+    const [entries, listError] = await list(client, dirpath);
+    if (listError) return [undefined, listError];
+
+    for (const entry of entries) {
+      allEntries.push({
+        name: entry.name,
+        path: path.join(dirpath, entry.name),
+        is: {
+          file: entry.type === "-",
+          dir: entry.type === "d",
+          link: entry.type === "l",
+        },
+        depth: currentDepth,
+      });
+
+      if (entry.type === "d" && currentDepth < lsOpts.maxDepth) {
+        const [recursiveEntries, scanError] = await scan(
+          path.join(dirpath, entry.name),
+          currentDepth + 1,
+        );
+        if (scanError) return [undefined, scanError];
+        allEntries.push(...recursiveEntries);
+      }
+    }
+
+    return [allEntries, undefined];
+  };
+
+  return await scan(dirpath, 1);
 };
 
 export default ls;

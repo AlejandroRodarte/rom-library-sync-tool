@@ -1,7 +1,9 @@
 import {
+  DLCS,
   ES_DE_GAMELISTS,
   MEDIA,
   ROMS,
+  UPDATES,
 } from "../../constants/content-targets/content-target-names.constants.js";
 import {
   FS,
@@ -59,6 +61,14 @@ import type {
 import addPathsToGenericDevicePathsWithConsoleNameToMediaNamesSetDictionaryUsingDefaultStrategy from "../../helpers/mutate/devices/generic-device-paths/add-paths-to-generic-device-paths-with-console-name-to-media-names-set-dictionary-using-default-strategy.helper.js";
 import buildGenericDevicePaths from "../../helpers/classes/devices/generic-device-paths/build-generic-device-paths.helper.js";
 import buildConsoleNameFromDiffFilenameUsingDefaultStrategy from "../../helpers/build/consoles/build-console-name-from-diff-filename-using-default-strategy.helper.js";
+import populateConsoleTitlesUsingUpdateDirectoryEntries from "../../helpers/classes/devices/generic-device/populate/populate-console-titles-using-update-directory-entries.helper.js";
+import populateConsoleTitlesUsingDlcDirectoryEntries from "../../helpers/classes/devices/generic-device/populate/populate-console-titles-using-dlc-directory-entries.helper.js";
+import writeUpdatesLists from "../../helpers/classes/devices/generic-device/list/write-updates-lists.helper.js";
+import writeDlcsLists from "../../helpers/classes/devices/generic-device/list/write-dlcs-lists.helper.js";
+import writeUpdatesDiffs from "../../helpers/classes/devices/generic-device/diff/write-updates-diffs.helper.js";
+import writeDlcsDiffs from "../../helpers/classes/devices/generic-device/diff/write-dlcs-diffs.helper.js";
+import syncUpdates from "../../helpers/classes/devices/generic-device/sync/sync-updates.helper.js";
+import syncDlcs from "../../helpers/classes/devices/generic-device/sync/sync-dlcs.helper.js";
 
 const fsExtras = {
   writeDuplicateRomsFile,
@@ -175,13 +185,8 @@ class GenericDevice implements Device {
     ];
 
     this._contentTargetSkipFlags = new DeviceContentTargetsSkipFlags();
-
-    if (uniqueContentTargetNames.includes(ROMS))
-      this._contentTargetSkipFlags.addSkipFlag(ROMS);
-    if (uniqueContentTargetNames.includes(MEDIA))
-      this._contentTargetSkipFlags.addSkipFlag(MEDIA);
-    if (uniqueContentTargetNames.includes(ES_DE_GAMELISTS))
-      this._contentTargetSkipFlags.addSkipFlag(ES_DE_GAMELISTS);
+    for (const ctn of uniqueContentTargetNames)
+      this._contentTargetSkipFlags.addSkipFlag(ctn);
   }
 
   connect: () => Promise<FileIOConnectMethodError | undefined> = async () => {
@@ -314,6 +319,12 @@ class GenericDevice implements Device {
         this._consoles,
         this._titleNameBuildStrategy,
       );
+
+    if (this._contentTargetSkipFlags.canProcess(UPDATES))
+      await populateConsoleTitlesUsingUpdateDirectoryEntries(this._consoles);
+
+    if (this._contentTargetSkipFlags.canProcess(DLCS))
+      await populateConsoleTitlesUsingDlcDirectoryEntries(this._consoles);
   };
 
   private mutate: () => void = () => {
@@ -361,6 +372,24 @@ class GenericDevice implements Device {
         if (pathsValidationError)
           this._contentTargetSkipFlags.skip(ES_DE_GAMELISTS);
       }
+
+      if (this._contentTargetSkipFlags.canProcess(UPDATES)) {
+        const pathsValidationError = await writeUpdatesLists(
+          this._paths,
+          this._consoles,
+          this._fileIOExtras,
+        );
+        if (pathsValidationError) this._contentTargetSkipFlags.skip(UPDATES);
+      }
+
+      if (this._contentTargetSkipFlags.canProcess(DLCS)) {
+        const pathsValidationError = await writeDlcsLists(
+          this._paths,
+          this._consoles,
+          this._fileIOExtras,
+        );
+        if (pathsValidationError) this._contentTargetSkipFlags.skip(DLCS);
+      }
     },
     diffs: async (): Promise<void> => {
       const clearProjectDiffDirsError =
@@ -404,6 +433,22 @@ class GenericDevice implements Device {
         if (pathsValidationError)
           this._contentTargetSkipFlags.skip(ES_DE_GAMELISTS);
       }
+
+      if (this._contentTargetSkipFlags.canProcess(UPDATES)) {
+        const pathsValidationError = await writeUpdatesDiffs(
+          this._paths,
+          this._consoles,
+        );
+        if (pathsValidationError) this._contentTargetSkipFlags.skip(UPDATES);
+      }
+
+      if (this._contentTargetSkipFlags.canProcess(DLCS)) {
+        const pathsValidationError = await writeDlcsDiffs(
+          this._paths,
+          this._consoles,
+        );
+        if (pathsValidationError) this._contentTargetSkipFlags.skip(DLCS);
+      }
     },
     sync: async (): Promise<void> => {
       if (this._contentTargetSkipFlags.canProcess(ROMS)) {
@@ -440,15 +485,31 @@ class GenericDevice implements Device {
         if (pathsValidationError)
           this._contentTargetSkipFlags.skip(ES_DE_GAMELISTS);
       }
+
+      if (this._contentTargetSkipFlags.canProcess(UPDATES)) {
+        const pathsValidationError = await syncUpdates(
+          this._paths,
+          this._consoles,
+          this._fileIOExtras,
+        );
+        if (pathsValidationError) this._contentTargetSkipFlags.skip(UPDATES);
+      }
+
+      if (this._contentTargetSkipFlags.canProcess(DLCS)) {
+        const pathsValidationError = await syncDlcs(
+          this._paths,
+          this._consoles,
+          this._fileIOExtras,
+        );
+        if (pathsValidationError) this._contentTargetSkipFlags.skip(DLCS);
+      }
     },
   };
 
   private canFullyProcessAllConsoles: () => boolean = () => {
     return this._consoles
       .values()
-      .every((konsole) =>
-        konsole.contentTargetSkipFlags.canProcessAllContentTargets(),
-      );
+      .every((konsole) => konsole.contentTargetSkipFlags.canProcessAll());
   };
 
   private updatePathsWithMediaDiffFilenames: () => Promise<
