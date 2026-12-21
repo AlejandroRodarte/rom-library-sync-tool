@@ -1,4 +1,3 @@
-import type Dlc from "../../../../../classes/entities/dlc.class.js";
 import type Game from "../../../../../classes/entities/game.class.js";
 import type {
   DIFFS,
@@ -19,10 +18,8 @@ export interface WriteDlcsDiffOperation {
   };
   console: {
     name: DlcsConsoleName;
-    updates: {
-      all: ReadonlyMap<string, Dlc>;
-    };
     games: {
+      all: ReadonlyMap<string, Game>;
       selected: ReadonlyMap<string, Game>;
     };
   };

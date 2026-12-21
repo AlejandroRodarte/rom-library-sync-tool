@@ -65,6 +65,8 @@ import populateConsoleTitlesUsingUpdateDirectoryEntries from "../../helpers/clas
 import populateConsoleTitlesUsingDlcDirectoryEntries from "../../helpers/classes/devices/generic-device/populate/populate-console-titles-using-dlc-directory-entries.helper.js";
 import writeUpdatesLists from "../../helpers/classes/devices/generic-device/list/write-updates-lists.helper.js";
 import writeDlcsLists from "../../helpers/classes/devices/generic-device/list/write-dlcs-lists.helper.js";
+import writeUpdatesDiffs from "../../helpers/classes/devices/generic-device/diff/write-updates-diffs.helper.js";
+import writeDlcsDiffs from "../../helpers/classes/devices/generic-device/diff/write-dlcs-diffs.helper.js";
 
 const fsExtras = {
   writeDuplicateRomsFile,
@@ -428,6 +430,22 @@ class GenericDevice implements Device {
         );
         if (pathsValidationError)
           this._contentTargetSkipFlags.skip(ES_DE_GAMELISTS);
+      }
+
+      if (this._contentTargetSkipFlags.canProcess(UPDATES)) {
+        const pathsValidationError = await writeUpdatesDiffs(
+          this._paths,
+          this._consoles,
+        );
+        if (pathsValidationError) this._contentTargetSkipFlags.skip(UPDATES);
+      }
+
+      if (this._contentTargetSkipFlags.canProcess(DLCS)) {
+        const pathsValidationError = await writeDlcsDiffs(
+          this._paths,
+          this._consoles,
+        );
+        if (pathsValidationError) this._contentTargetSkipFlags.skip(DLCS);
       }
     },
     sync: async (): Promise<void> => {

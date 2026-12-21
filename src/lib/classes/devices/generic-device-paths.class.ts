@@ -32,6 +32,7 @@ import type { DlcsConsoleName } from "../../types/content-targets/dlcs-console-n
 import type { UpdatesConsoleName } from "../../types/content-targets/updates-console-name.type.js";
 import type { DeviceTopLevelDataDirectoryName } from "../../types/devices/device-top-level-data-directory-name.type.js";
 import type { MediaName } from "../../types/media/media-name.type.js";
+import Update from "../entities/update.class.js";
 import FileIONotFoundError from "../errors/file-io-not-found-error.class.js";
 
 export type SyncedFileExistsMethodError = FileExistsError | ExistsFalseErrors;
@@ -1110,6 +1111,28 @@ class GenericDevicePaths {
     for (const gamelistEntry of gamelistEntries) {
       if (!gamelistEntry.is.file) continue;
       const deleteFileError = await deleteFile(gamelistEntry.path);
+      if (deleteFileError) return deleteFileError;
+    }
+
+    const [updateEntries, updateEntriesReaddirError] = await ls(
+      this._paths.dirs.project[DIFFS]["content-targets"][UPDATES],
+    );
+    if (updateEntriesReaddirError) return updateEntriesReaddirError;
+
+    for (const updateEntry of updateEntries) {
+      if (!updateEntry.is.file) continue;
+      const deleteFileError = await deleteFile(updateEntry.path);
+      if (deleteFileError) return deleteFileError;
+    }
+
+    const [dlcEntries, dlcEntriesReaddirError] = await ls(
+      this._paths.dirs.project[DIFFS]["content-targets"][DLCS],
+    );
+    if (dlcEntriesReaddirError) return dlcEntriesReaddirError;
+
+    for (const dlcEntry of dlcEntries) {
+      if (!dlcEntry.is.file) continue;
+      const deleteFileError = await deleteFile(dlcEntry.path);
       if (deleteFileError) return deleteFileError;
     }
   };

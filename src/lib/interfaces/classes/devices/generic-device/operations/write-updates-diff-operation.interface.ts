@@ -1,5 +1,4 @@
 import type Game from "../../../../../classes/entities/game.class.js";
-import type Update from "../../../../../classes/entities/update.class.js";
 import type {
   DIFFS,
   LISTS,
@@ -19,10 +18,8 @@ export interface WriteUpdatesDiffOperation {
   };
   console: {
     name: UpdatesConsoleName;
-    updates: {
-      all: ReadonlyMap<string, Update>;
-    };
     games: {
+      all: ReadonlyMap<string, Game>;
       selected: ReadonlyMap<string, Game>;
     };
   };

@@ -6,6 +6,8 @@ import Game from "./game.class.js";
 import Title from "./title.class.js";
 import type { EsDeGamelistItemType } from "../../types/es-de-gamelists/es-de-gamelist-item-type.type.js";
 import type { EsDeGamelistItem } from "../../types/es-de-gamelists/es-de-gamelist-item.type.js";
+import type Update from "./update.class.js";
+import type Dlc from "./dlc.class.js";
 
 class Console {
   private _name: ConsoleName;

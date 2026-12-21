@@ -88,6 +88,14 @@ class Game {
     return this._mediaNames;
   }
 
+  public get selectedUpdates(): ReadonlyMap<string, Update> {
+    return this._selectedUpdates;
+  }
+
+  public get selectedDlcs(): ReadonlyMap<string, Dlc> {
+    return this._selectedDlcs;
+  }
+
   public addRom(rom: Rom, selected = true): void {
     const romExists = this._roms.has(rom.filename);
     if (romExists) return;
@@ -132,6 +140,14 @@ class Game {
     mediaName: MediaName,
   ): ReadonlyArray<MediaEntry> | undefined {
     return this._media.get(mediaName);
+  }
+
+  public getUpdate(updateFilename: string): Update | undefined {
+    return this._updates.get(updateFilename);
+  }
+
+  public getDlc(dlcFilename: string): Dlc | undefined {
+    return this._dlcs.get(dlcFilename);
   }
 
   public addUpdate(update: Update, selected = true): void {
