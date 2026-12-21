@@ -67,6 +67,8 @@ import writeUpdatesLists from "../../helpers/classes/devices/generic-device/list
 import writeDlcsLists from "../../helpers/classes/devices/generic-device/list/write-dlcs-lists.helper.js";
 import writeUpdatesDiffs from "../../helpers/classes/devices/generic-device/diff/write-updates-diffs.helper.js";
 import writeDlcsDiffs from "../../helpers/classes/devices/generic-device/diff/write-dlcs-diffs.helper.js";
+import syncUpdates from "../../helpers/classes/devices/generic-device/sync/sync-updates.helper.js";
+import syncDlcs from "../../helpers/classes/devices/generic-device/sync/sync-dlcs.helper.js";
 
 const fsExtras = {
   writeDuplicateRomsFile,
@@ -482,6 +484,24 @@ class GenericDevice implements Device {
         );
         if (pathsValidationError)
           this._contentTargetSkipFlags.skip(ES_DE_GAMELISTS);
+      }
+
+      if (this._contentTargetSkipFlags.canProcess(UPDATES)) {
+        const pathsValidationError = await syncUpdates(
+          this._paths,
+          this._consoles,
+          this._fileIOExtras,
+        );
+        if (pathsValidationError) this._contentTargetSkipFlags.skip(UPDATES);
+      }
+
+      if (this._contentTargetSkipFlags.canProcess(DLCS)) {
+        const pathsValidationError = await syncDlcs(
+          this._paths,
+          this._consoles,
+          this._fileIOExtras,
+        );
+        if (pathsValidationError) this._contentTargetSkipFlags.skip(DLCS);
       }
     },
   };
