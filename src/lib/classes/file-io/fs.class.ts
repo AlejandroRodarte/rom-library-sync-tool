@@ -16,6 +16,8 @@ import type {
   ConnectMethodError,
   DisconnectMethodError,
   LsMethodOpts,
+  MkdirMethodError,
+  MkdirMethodOpts,
 } from "../../interfaces/file-io.interface.js";
 import exists from "../../helpers/extras/fs/exists.helper.js";
 import ls from "../../helpers/extras/fs/ls.helper.js";
@@ -34,6 +36,7 @@ import {
   SYMLINK,
 } from "../../constants/file-io/file-io-fs-crud-strategies.constants.js";
 import type { FileIOFsCrudStrategy } from "../../types/file-io/file-io-fs-crud-strategy.type.js";
+import mkdir from "../../helpers/wrappers/modules/fs/mkdir.helper.js";
 
 const fsExtras = {
   exists,
@@ -41,6 +44,10 @@ const fsExtras = {
   deleteFile,
   deleteSymlink,
   deleteDir,
+};
+
+const fs = {
+  mkdir,
 };
 
 class Fs implements FileIO {
@@ -67,10 +74,29 @@ class Fs implements FileIO {
         maxDepth: 1,
       };
 
-      if (opts?.maxDepth) lsOpts.maxDepth = opts.maxDepth;
+      if (opts)
+        if (typeof opts.maxDepth !== "undefined")
+          lsOpts.maxDepth = opts.maxDepth;
 
       return await fsExtras.ls(dirPath, lsOpts);
     };
+
+  mkdir: (
+    dirPath: string,
+    opts?: MkdirMethodOpts,
+  ) => Promise<
+    [string | undefined, undefined] | [undefined, MkdirMethodError]
+  > = async (dirPath, opts) => {
+    const mkdirOpts: Required<MkdirMethodOpts> = {
+      recursive: true,
+    };
+
+    if (opts)
+      if (typeof opts.recursive !== "undefined")
+        mkdirOpts.recursive = opts.recursive;
+
+    return await fs.mkdir(dirPath, { recursive: mkdirOpts.recursive });
+  };
 
   get: (
     type: FileOrDir,

@@ -40,7 +40,10 @@ import type { RightsForValidation } from "../../types/rights/rights-for-validati
 import type {
   ExistsMethodResult,
   LsMethodOpts,
+  MkdirMethodOpts,
 } from "../../interfaces/file-io.interface.js";
+import type { MkdirError } from "../../helpers/wrappers/modules/ssh2-sftp-client/mkdir.helper.js";
+import mkdir from "../../helpers/wrappers/modules/ssh2-sftp-client/mkdir.helper.js";
 
 const sftpExtras = {
   connect,
@@ -55,6 +58,7 @@ const sftpExtras = {
   deleteDir,
   downloadFileToFs,
   downloadDirToFs,
+  mkdir,
 };
 
 type ConnectMethodError = ConnectError;
@@ -65,6 +69,7 @@ type TryDisconnectMethodError = DisconnectMethodError;
 
 export type ListMethodError = ListError | TryConnectMethodError;
 export type LsMethodError = LsError | TryConnectMethodError;
+export type MkdirMethodError = MkdirError | TryConnectMethodError;
 export type AccessMethodError = AccessError | TryConnectMethodError;
 export type ExistsMethodError = ExistsError | TryConnectMethodError;
 
@@ -137,7 +142,7 @@ class SftpClient {
 
   public async ls(
     path: string,
-    opts?: Required<LsMethodOpts>,
+    opts?: LsMethodOpts,
   ): Promise<[FileIOLsEntry[], undefined] | [undefined, LsMethodError]> {
     const connectionError = await this.tryConnect();
     if (connectionError) return [undefined, connectionError];
@@ -146,7 +151,8 @@ class SftpClient {
       maxDepth: 1,
     };
 
-    if (opts?.maxDepth) lsOpts.maxDepth = opts.maxDepth;
+    if (opts)
+      if (typeof opts.maxDepth !== "undefined") lsOpts.maxDepth = opts.maxDepth;
 
     const [lsEntries, lsError] = await sftpExtras.ls(
       this._client,
@@ -155,6 +161,24 @@ class SftpClient {
     );
     if (lsError) return [undefined, lsError];
     return [lsEntries, undefined];
+  }
+
+  public async mkdir(
+    dirpath: string,
+    opts?: MkdirMethodOpts,
+  ): Promise<[string | undefined, undefined] | [undefined, MkdirMethodError]> {
+    const connectionError = await this.tryConnect();
+    if (connectionError) return [undefined, connectionError];
+
+    const mkdirOpts: Required<MkdirMethodOpts> = {
+      recursive: true,
+    };
+
+    if (opts)
+      if (typeof opts.recursive !== "undefined")
+        mkdirOpts.recursive = opts.recursive;
+
+    return await sftpExtras.mkdir(this._client, dirpath, mkdirOpts.recursive);
   }
 
   public async access(

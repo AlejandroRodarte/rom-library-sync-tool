@@ -16,7 +16,8 @@ const ls = async (
     maxDepth: 1,
   };
 
-  if (opts?.maxDepth) lsOpts.maxDepth = opts?.maxDepth;
+  if (opts)
+    if (typeof opts.maxDepth !== "undefined") lsOpts.maxDepth = opts?.maxDepth;
 
   const scan = async (
     dirpath: string,
